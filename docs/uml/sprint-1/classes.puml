@@ -1,0 +1,69 @@
+@startuml classes
+title Diagrama de Classes - Sprint 1 (modelo inicial)
+skinparam classAttributeIconSize 0
+hide empty members
+
+abstract class Usuario {
+  - nome: String
+  - email: String
+  - senha: String
+  + autenticar(senha: String): boolean
+}
+
+class Cliente {
+  - cpf: String
+  - rg: String
+  - endereco: String
+  - profissao: String
+  - empregadores: String[3]
+  - rendimentos: double[3]
+}
+
+abstract class Agente {
+  - cnpj: String
+  - endereco: String
+}
+
+class Empresa
+class Banco
+
+class Automovel {
+  - matricula: String
+  - placa: String
+  - marca: String
+  - modelo: String
+  - ano: int
+}
+
+class Pedido {
+  - dataInicio: Date
+  - dataFim: Date
+  - dataCriacao: Date
+  - status: String
+  + cancelar(): void
+}
+
+class Avaliacao {
+  - data: Date
+  - parecer: String
+  - observacao: String
+}
+
+class ContratoCredito {
+  - valor: double
+  - prazo: int
+}
+
+Usuario <|-- Cliente
+Usuario <|-- Agente
+Agente <|-- Empresa
+Agente <|-- Banco
+
+Cliente "1" -- "0..*" Pedido : solicita >
+Pedido "0..*" -- "1" Automovel : refere-se a >
+Pedido "1" -- "0..1" Avaliacao : possui >
+Agente "1" -- "0..*" Avaliacao : realiza >
+Pedido "1" -- "0..1" ContratoCredito : pode ter >
+Banco "1" -- "0..*" ContratoCredito : concede >
+Automovel "0..*" -- "1" Usuario : proprietário >
+@enduml

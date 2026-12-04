@@ -1,0 +1,41 @@
+@startuml casos-de-uso
+title Diagrama de Casos de Uso - Sprint 1
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+
+actor "Visitante" as Visitante
+actor "Cliente" as Cliente
+actor "Agente" as Agente
+actor "Banco" as Banco
+
+Banco -|> Agente
+
+rectangle "Sistema de Aluguel de Automóveis" {
+  usecase "Cadastrar-se" as UC01
+  usecase "Entrar no sistema" as UC02
+  usecase "Manter dados do cliente" as UC03
+  usecase "Consultar automóveis" as UC04
+  usecase "Criar pedido de aluguel" as UC05
+  usecase "Editar pedido" as UC06
+  usecase "Cancelar pedido" as UC07
+  usecase "Consultar pedidos" as UC08
+  usecase "Manter automóveis" as UC09
+  usecase "Consultar pedidos pendentes" as UC10
+  usecase "Avaliar pedido" as UC11
+  usecase "Conceder contrato de crédito" as UC12
+}
+
+Visitante --> UC01
+Visitante --> UC02
+Cliente --> UC03
+Cliente --> UC04
+Cliente --> UC05
+Cliente --> UC06
+Cliente --> UC07
+Cliente --> UC08
+Agente --> UC09
+Agente --> UC10
+Agente --> UC11
+Banco --> UC12
+@enduml

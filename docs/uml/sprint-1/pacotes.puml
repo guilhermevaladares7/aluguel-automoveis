@@ -1,0 +1,20 @@
+@startuml pacotes
+title Diagrama de Pacotes - Sprint 1 (visão lógica inicial)
+skinparam packageStyle folder
+
+package "Sistema de Aluguel" {
+  package "view" {
+  }
+  package "controller" {
+  }
+  package "model" {
+  }
+  package "database" {
+  }
+}
+
+view ..> controller : envia requisições
+controller ..> model : usa
+controller ..> view : renderiza
+model ..> database : persiste
+@enduml
