@@ -1,0 +1,36 @@
+<%- include('../partials/cabecalho', { titulo: 'Clientes' }) %>
+
+<div class="cabecalho-pagina">
+  <h1>Clientes</h1>
+</div>
+
+<% if (clientes.length === 0) { %>
+  <p class="vazio">Nenhum cliente cadastrado.</p>
+<% } else { %>
+  <table class="tabela">
+    <thead>
+      <tr>
+        <th>Nome</th>
+        <th>CPF</th>
+        <th>Profissão</th>
+        <th>Cidade</th>
+        <th>Renda total</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% for (const cliente of clientes) { %>
+        <tr>
+          <td><%= cliente.nome %></td>
+          <td><%= formatarCpf(cliente.cpf) %></td>
+          <td><%= cliente.profissao %></td>
+          <td><%= cliente.endereco.cidade %>/<%= cliente.endereco.uf %></td>
+          <td><%= formatarMoeda(cliente.rendaTotal()) %></td>
+          <td><a href="/clientes/<%= cliente._id %>">Detalhes</a></td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+<% } %>
+
+<%- include('../partials/rodape') %>

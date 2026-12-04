@@ -4,8 +4,20 @@
 
 <% if (usuarioLogado.ehCliente()) { %>
   <p class="subtitulo">Você está acessando como <strong>cliente</strong>.</p>
+  <div class="grade-atalhos">
+    <a href="/clientes/<%= usuarioLogado._id %>" class="atalho">
+      <strong>Meu cadastro</strong>
+      <span>Consulte e atualize seus dados e rendimentos</span>
+    </a>
+  </div>
 <% } else { %>
   <p class="subtitulo">Você está acessando como <strong>agente</strong>.</p>
+  <div class="grade-atalhos">
+    <a href="/clientes" class="atalho">
+      <strong>Clientes</strong>
+      <span>Consulte os dados e rendimentos dos clientes</span>
+    </a>
+  </div>
 <% } %>
 
 <%- include('partials/rodape') %>

@@ -1,0 +1,50 @@
+<%- include('../partials/cabecalho', { titulo: cliente.nome }) %>
+
+<div class="cabecalho-pagina">
+  <h1><%= cliente.nome %></h1>
+  <% if (usuarioLogado._id.equals(cliente._id)) { %>
+    <div class="acoes">
+      <a href="/clientes/<%= cliente._id %>/editar" class="botao">Editar</a>
+      <form action="/clientes/<%= cliente._id %>/excluir" method="POST" onsubmit="return confirm('Tem certeza que deseja excluir sua conta?');">
+        <button type="submit" class="botao botao-perigo">Excluir conta</button>
+      </form>
+    </div>
+  <% } %>
+</div>
+
+<section class="cartao">
+  <h2>Dados pessoais</h2>
+  <dl class="detalhes">
+    <dt>E-mail</dt><dd><%= cliente.email %></dd>
+    <dt>CPF</dt><dd><%= formatarCpf(cliente.cpf) %></dd>
+    <dt>RG</dt><dd><%= cliente.rg %></dd>
+    <dt>Profissão</dt><dd><%= cliente.profissao %></dd>
+    <dt>Endereço</dt><dd><%= cliente.endereco.formatar() %></dd>
+  </dl>
+</section>
+
+<section class="cartao">
+  <h2>Vínculos empregatícios</h2>
+  <% if (cliente.empregos.length === 0) { %>
+    <p class="vazio">Nenhum vínculo informado.</p>
+  <% } else { %>
+    <table class="tabela">
+      <thead>
+        <tr><th>Entidade empregadora</th><th>Rendimento</th></tr>
+      </thead>
+      <tbody>
+        <% for (const emprego of cliente.empregos) { %>
+          <tr>
+            <td><%= emprego.entidade %></td>
+            <td><%= formatarMoeda(emprego.rendimento) %></td>
+          </tr>
+        <% } %>
+      </tbody>
+      <tfoot>
+        <tr><th>Renda total</th><th><%= formatarMoeda(cliente.rendaTotal()) %></th></tr>
+      </tfoot>
+    </table>
+  <% } %>
+</section>
+
+<%- include('../partials/rodape') %>
