@@ -1,0 +1,39 @@
+@startuml componentes
+title Diagrama de Componentes - Sprint 2
+skinparam componentStyle uml2
+
+actor "Usuário" as Usuario
+
+node "Navegador" {
+  [Páginas HTML + CSS] as Paginas
+}
+
+node "Servidor Node.js" {
+  component "Express" as Express {
+    portin "HTTP" as PortaHttp
+  }
+  component "Rotas" as Rotas
+  component "Middlewares\n(autenticação, mensagens)" as Middlewares
+  component "Controllers" as Controllers
+  component "Models\n(Mongoose)" as Models
+  component "Views\n(EJS)" as Views
+  component "Sessão\n(express-session)" as Sessao
+}
+
+database "MongoDB" {
+  [usuarios] as ColUsuarios
+  [sessions] as ColSessoes
+}
+
+Usuario --> Paginas
+Paginas --> PortaHttp : requisição HTTP
+Express --> Sessao
+Express --> Rotas
+Rotas --> Middlewares
+Rotas --> Controllers
+Controllers --> Models
+Controllers --> Views
+Views ..> Paginas : HTML gerado
+Models --> ColUsuarios : Mongoose
+Sessao --> ColSessoes : connect-mongo
+@enduml

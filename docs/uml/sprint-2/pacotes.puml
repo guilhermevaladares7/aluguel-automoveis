@@ -1,0 +1,33 @@
+@startuml pacotes
+title Diagrama de Pacotes - Sprint 2 (revisado)
+skinparam packageStyle folder
+
+package "src" {
+  package "routes" {
+  }
+  package "middlewares" {
+  }
+  package "controllers" {
+  }
+  package "models" {
+  }
+  package "views" {
+  }
+  package "utils" {
+  }
+  package "config" {
+  }
+  package "public" {
+  }
+}
+
+routes ..> middlewares : aplica
+routes ..> controllers : encaminha
+controllers ..> models : usa
+controllers ..> views : renderiza
+controllers ..> utils : usa
+middlewares ..> models : consulta usuário
+models ..> utils : usa
+views ..> public : referencia CSS
+config ..> models : conecta ao MongoDB
+@enduml

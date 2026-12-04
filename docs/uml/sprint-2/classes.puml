@@ -1,0 +1,107 @@
+@startuml classes
+title Diagrama de Classes - Sprint 2 (revisado)
+skinparam classAttributeIconSize 0
+hide empty members
+
+enum Perfil {
+  CLIENTE
+  AGENTE
+}
+
+enum TipoAgente {
+  EMPRESA
+  BANCO
+}
+
+enum StatusPedido {
+  EM_ANALISE
+  APROVADO
+  REPROVADO
+  CANCELADO
+  CONTRATO_EM_EXECUCAO
+}
+
+abstract class Usuario {
+  - nome: String
+  - email: String
+  - senha: String
+  - perfil: Perfil
+  + definirSenha(senhaPura: String): void
+  + verificarSenha(senhaPura: String): boolean
+  + ehCliente(): boolean
+  + ehAgente(): boolean
+}
+
+class Cliente {
+  - cpf: String
+  - rg: String
+  - profissao: String
+  + rendaTotal(): double
+}
+
+class Agente {
+  - cnpj: String
+  - tipo: TipoAgente
+  + ehBanco(): boolean
+}
+
+class Endereco {
+  - logradouro: String
+  - bairro: String
+  - cidade: String
+  - uf: String
+  - cep: String
+  + formatar(): String
+}
+
+class Emprego {
+  - entidade: String
+  - rendimento: double
+}
+
+class Automovel {
+  - matricula: String
+  - placa: String
+  - marca: String
+  - modelo: String
+  - ano: int
+}
+
+class Pedido {
+  - dataInicio: Date
+  - dataFim: Date
+  - dataCriacao: Date
+  - status: StatusPedido
+  + cancelar(): void
+}
+
+class AvaliacaoFinanceira {
+  - data: Date
+  - parecer: String
+  - observacao: String
+}
+
+class ContratoCredito {
+  - valorFinanciado: double
+  - prazoMeses: int
+  - situacao: String
+}
+
+Usuario <|-- Cliente
+Usuario <|-- Agente
+Usuario ..> Perfil
+Agente ..> TipoAgente
+Pedido ..> StatusPedido
+
+Cliente *-- "1" Endereco
+Agente *-- "1" Endereco
+Cliente *-- "0..3" Emprego
+
+Cliente "1" -- "0..*" Pedido : solicita >
+Pedido "0..*" -- "1" Automovel : refere-se a >
+Pedido *-- "0..1" AvaliacaoFinanceira
+AvaliacaoFinanceira "0..*" -- "1" Agente : realizada por >
+Pedido "1" -- "0..1" ContratoCredito : pode ter >
+ContratoCredito "0..*" -- "1" Agente : concedido por (banco) >
+Automovel "0..*" -- "1" Usuario : proprietário >
+@enduml
