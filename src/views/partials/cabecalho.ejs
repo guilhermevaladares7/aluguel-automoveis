@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= titulo %> | AlugaCar</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-conteudo">
+      <a href="/" class="marca">Aluga<span>Car</span></a>
+      <nav class="menu">
+        <% if (locals.usuarioLogado) { %>
+          <a href="/">Início</a>
+          <form action="/logout" method="POST" class="form-sair">
+            <button type="submit" class="link-sair">Sair</button>
+          </form>
+        <% } else { %>
+          <a href="/login">Entrar</a>
+        <% } %>
+      </nav>
+    </div>
+  </header>
+
+  <main class="conteudo">
+    <% if (locals.mensagem) { %>
+      <div class="alerta alerta-<%= mensagem.tipo %>"><%= mensagem.texto %></div>
+    <% } %>

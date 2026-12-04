@@ -1,0 +1,11 @@
+<%- include('partials/cabecalho', { titulo: 'Início' }) %>
+
+<h1>Olá, <%= usuarioLogado.nome %></h1>
+
+<% if (usuarioLogado.ehCliente()) { %>
+  <p class="subtitulo">Você está acessando como <strong>cliente</strong>.</p>
+<% } else { %>
+  <p class="subtitulo">Você está acessando como <strong>agente</strong>.</p>
+<% } %>
+
+<%- include('partials/rodape') %>
