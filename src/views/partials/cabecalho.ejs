@@ -17,6 +17,8 @@
             <a href="/clientes/<%= usuarioLogado._id %>">Meu cadastro</a>
           <% } else { %>
             <a href="/clientes">Clientes</a>
+            <a href="/agentes">Agentes</a>
+            <a href="/agentes/<%= usuarioLogado._id %>">Meu cadastro</a>
           <% } %>
           <form action="/logout" method="POST" class="form-sair">
             <button type="submit" class="link-sair">Sair</button>
@@ -24,6 +26,7 @@
         <% } else { %>
           <a href="/login">Entrar</a>
           <a href="/clientes/novo">Sou cliente</a>
+          <a href="/agentes/novo">Sou agente</a>
         <% } %>
       </nav>
     </div>

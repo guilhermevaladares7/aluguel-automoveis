@@ -1,0 +1,34 @@
+<%- include('../partials/cabecalho', { titulo: 'Agentes' }) %>
+
+<div class="cabecalho-pagina">
+  <h1>Agentes</h1>
+</div>
+
+<% if (agentes.length === 0) { %>
+  <p class="vazio">Nenhum agente cadastrado.</p>
+<% } else { %>
+  <table class="tabela">
+    <thead>
+      <tr>
+        <th>Nome</th>
+        <th>CNPJ</th>
+        <th>Tipo</th>
+        <th>Cidade</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% for (const agente of agentes) { %>
+        <tr>
+          <td><%= agente.nome %></td>
+          <td><%= formatarCnpj(agente.cnpj) %></td>
+          <td><span class="etiqueta etiqueta-neutra"><%= rotuloTipoAgente(agente.tipo) %></span></td>
+          <td><%= agente.endereco.cidade %>/<%= agente.endereco.uf %></td>
+          <td><a href="/agentes/<%= agente._id %>">Detalhes</a></td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+<% } %>
+
+<%- include('../partials/rodape') %>

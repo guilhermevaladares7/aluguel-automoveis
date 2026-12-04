@@ -1,0 +1,24 @@
+<%- include('../partials/cabecalho', { titulo: agente.nome }) %>
+
+<div class="cabecalho-pagina">
+  <h1><%= agente.nome %></h1>
+  <% if (usuarioLogado._id.equals(agente._id)) { %>
+    <div class="acoes">
+      <a href="/agentes/<%= agente._id %>/editar" class="botao">Editar</a>
+      <form action="/agentes/<%= agente._id %>/excluir" method="POST" onsubmit="return confirm('Tem certeza que deseja excluir sua conta de agente?');">
+        <button type="submit" class="botao botao-perigo">Excluir conta</button>
+      </form>
+    </div>
+  <% } %>
+</div>
+
+<section class="cartao">
+  <dl class="detalhes">
+    <dt>Tipo</dt><dd><span class="etiqueta etiqueta-neutra"><%= rotuloTipoAgente(agente.tipo) %></span></dd>
+    <dt>E-mail</dt><dd><%= agente.email %></dd>
+    <dt>CNPJ</dt><dd><%= formatarCnpj(agente.cnpj) %></dd>
+    <dt>Endereço</dt><dd><%= agente.endereco.formatar() %></dd>
+  </dl>
+</section>
+
+<%- include('../partials/rodape') %>

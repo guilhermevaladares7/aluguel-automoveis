@@ -1,0 +1,89 @@
+<%
+  let tituloPagina = 'Cadastro de agente';
+  let acao = '/agentes';
+  if (edicao) {
+    tituloPagina = 'Editar dados do agente';
+    acao = '/agentes/' + agente._id + '/editar';
+  }
+  const endereco = agente.endereco || {};
+%>
+<%- include('../partials/cabecalho', { titulo: tituloPagina }) %>
+
+<section class="cartao">
+  <h1><%= tituloPagina %></h1>
+  <p class="subtitulo">Agentes representam empresas ou bancos e analisam financeiramente os pedidos.</p>
+
+  <% if (erro) { %>
+    <div class="alerta alerta-erro"><%= erro %></div>
+  <% } %>
+
+  <form action="<%= acao %>" method="POST" class="formulario">
+    <fieldset>
+      <legend>Acesso</legend>
+      <div class="linha">
+        <label>Nome (razão social)
+          <input type="text" name="nome" value="<%= agente.nome || '' %>" required>
+        </label>
+        <label>E-mail
+          <input type="email" name="email" value="<%= agente.email || '' %>" required>
+        </label>
+      </div>
+      <label>Senha <% if (edicao) { %><small>(deixe em branco para manter a atual)</small><% } %>
+        <input type="password" name="senha" minlength="6" <% if (!edicao) { %>required<% } %>>
+      </label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Dados do agente</legend>
+      <div class="linha">
+        <label>CNPJ
+          <input type="text" name="cnpj" value="<%= agente.cnpj || '' %>" placeholder="00.000.000/0000-00" required>
+        </label>
+      </div>
+      <div class="opcoes-radio">
+        <label>
+          <input type="radio" name="tipo" value="EMPRESA" <% if (agente.tipo === 'EMPRESA') { %>checked<% } %> required>
+          Empresa
+        </label>
+        <label>
+          <input type="radio" name="tipo" value="BANCO" <% if (agente.tipo === 'BANCO') { %>checked<% } %>>
+          Banco
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Endereço</legend>
+      <div class="linha">
+        <label class="largo">Logradouro e número
+          <input type="text" name="logradouro" value="<%= endereco.logradouro || '' %>" required>
+        </label>
+        <label>Bairro
+          <input type="text" name="bairro" value="<%= endereco.bairro || '' %>">
+        </label>
+      </div>
+      <div class="linha">
+        <label>Cidade
+          <input type="text" name="cidade" value="<%= endereco.cidade || '' %>" required>
+        </label>
+        <label>UF
+          <input type="text" name="uf" value="<%= endereco.uf || '' %>" maxlength="2" required>
+        </label>
+        <label>CEP
+          <input type="text" name="cep" value="<%= endereco.cep || '' %>" placeholder="00000-000">
+        </label>
+      </div>
+    </fieldset>
+
+    <div class="acoes">
+      <button type="submit" class="botao"><% if (edicao) { %>Salvar alterações<% } else { %>Cadastrar<% } %></button>
+      <% if (edicao) { %>
+        <a href="/agentes/<%= agente._id %>" class="botao botao-secundario">Cancelar</a>
+      <% } else { %>
+        <a href="/login" class="botao botao-secundario">Já tenho conta</a>
+      <% } %>
+    </div>
+  </form>
+</section>
+
+<%- include('../partials/rodape') %>
