@@ -26,10 +26,11 @@ async function popular() {
   await Pedido.deleteMany({});
   await Automovel.deleteMany({});
   await Usuario.deleteMany({});
-  await Usuario.syncIndexes();
-  await Automovel.syncIndexes();
-  await Pedido.syncIndexes();
-  await ContratoCredito.syncIndexes();
+  await Cliente.init();
+  await Agente.init();
+  await Automovel.init();
+  await Pedido.init();
+  await ContratoCredito.init();
 
   const ana = await criarUsuario(Cliente, {
     nome: 'Ana Souza',
