@@ -5,29 +5,52 @@
 <% if (usuarioLogado.ehCliente()) { %>
   <p class="subtitulo">Você está acessando como <strong>cliente</strong>.</p>
   <div class="grade-atalhos">
-    <a href="/clientes/<%= usuarioLogado._id %>" class="atalho">
-      <strong>Meu cadastro</strong>
-      <span>Consulte e atualize seus dados e rendimentos</span>
+    <a href="/pedidos?status=EM_ANALISE" class="atalho">
+      <span class="numero"><%= resumo.emAnalise %></span>
+      <strong>Pedidos em análise</strong>
+      <span>Aguardando avaliação de um agente</span>
+    </a>
+    <a href="/pedidos?status=APROVADO" class="atalho">
+      <span class="numero"><%= resumo.aprovados %></span>
+      <strong>Pedidos aprovados</strong>
+      <span>Prontos para confirmar a execução do contrato</span>
+    </a>
+    <a href="/pedidos/novo" class="atalho">
+      <strong>Novo pedido</strong>
+      <span>Solicite o aluguel de um automóvel</span>
     </a>
     <a href="/automoveis" class="atalho">
       <strong>Automóveis</strong>
       <span>Veja os automóveis disponíveis para aluguel</span>
     </a>
+    <a href="/clientes/<%= usuarioLogado._id %>" class="atalho">
+      <strong>Meu cadastro</strong>
+      <span>Consulte e atualize seus dados e rendimentos</span>
+    </a>
   </div>
 <% } else { %>
-  <p class="subtitulo">Você está acessando como <strong>agente</strong>.</p>
+  <p class="subtitulo">Você está acessando como <strong>agente (<%= rotuloTipoAgente(usuarioLogado.tipo) %>)</strong>.</p>
   <div class="grade-atalhos">
+    <a href="/pedidos?status=EM_ANALISE" class="atalho">
+      <span class="numero"><%= resumo.pendentes %></span>
+      <strong>Pedidos pendentes</strong>
+      <span>Aguardando avaliação financeira</span>
+    </a>
+    <a href="/pedidos" class="atalho">
+      <strong>Todos os pedidos</strong>
+      <span>Histórico completo de pedidos</span>
+    </a>
     <a href="/clientes" class="atalho">
       <strong>Clientes</strong>
       <span>Consulte os dados e rendimentos dos clientes</span>
     </a>
-    <a href="/agentes" class="atalho">
-      <strong>Agentes</strong>
-      <span>Empresas e bancos cadastrados</span>
-    </a>
     <a href="/automoveis" class="atalho">
       <strong>Automóveis</strong>
       <span>Cadastre e mantenha a frota</span>
+    </a>
+    <a href="/agentes" class="atalho">
+      <strong>Agentes</strong>
+      <span>Empresas e bancos cadastrados</span>
     </a>
   </div>
 <% } %>

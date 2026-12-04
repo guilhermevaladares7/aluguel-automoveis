@@ -143,6 +143,13 @@ async function excluir(req, res) {
     return negarAcesso(res);
   }
 
+  try {
+    await cliente.validarExclusao();
+  } catch (erro) {
+    req.definirMensagem('erro', mensagemDeErro(erro));
+    return res.redirect('/clientes/' + cliente._id);
+  }
+
   await cliente.deleteOne();
 
   req.session.destroy(() => {

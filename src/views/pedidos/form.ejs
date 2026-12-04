@@ -1,0 +1,46 @@
+<%
+  let tituloPagina = 'Novo pedido de aluguel';
+  let acao = '/pedidos';
+  if (edicao) {
+    tituloPagina = 'Editar pedido';
+    acao = '/pedidos/' + pedido._id + '/editar';
+  }
+  const automovelAtual = String(pedido.automovel || '');
+%>
+<%- include('../partials/cabecalho', { titulo: tituloPagina }) %>
+
+<section class="cartao">
+  <h1><%= tituloPagina %></h1>
+  <p class="subtitulo">O pedido é criado com status <strong>Em análise</strong> e será avaliado por um agente.</p>
+
+  <% if (erro) { %>
+    <div class="alerta alerta-erro"><%= erro %></div>
+  <% } %>
+
+  <form action="<%= acao %>" method="POST" class="formulario">
+    <label>Automóvel
+      <select name="automovel" required>
+        <option value="">Selecione...</option>
+        <% for (const automovel of automoveis) { %>
+          <option value="<%= automovel._id %>" <% if (String(automovel._id) === automovelAtual) { %>selected<% } %>><%= automovel.descricao() %></option>
+        <% } %>
+      </select>
+    </label>
+
+    <div class="linha">
+      <label>Data de início
+        <input type="date" name="dataInicio" value="<%= dataParaInput(pedido.dataInicio) %>" required>
+      </label>
+      <label>Data de término
+        <input type="date" name="dataFim" value="<%= dataParaInput(pedido.dataFim) %>" required>
+      </label>
+    </div>
+
+    <div class="acoes">
+      <button type="submit" class="botao"><% if (edicao) { %>Salvar alterações<% } else { %>Enviar pedido<% } %></button>
+      <a href="/pedidos" class="botao botao-secundario">Cancelar</a>
+    </div>
+  </form>
+</section>
+
+<%- include('../partials/rodape') %>

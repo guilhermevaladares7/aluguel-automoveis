@@ -1,4 +1,5 @@
 const Usuario = require('../models/Usuario');
+const Pedido = require('../models/Pedido');
 
 function mostrarLogin(req, res) {
   if (req.usuario) {
@@ -33,11 +34,21 @@ function logout(req, res) {
   });
 }
 
-function inicio(req, res) {
+async function inicio(req, res) {
   if (!req.usuario) {
     return res.redirect('/login');
   }
-  res.render('inicio');
+
+  const resumo = {};
+
+  if (req.usuario.ehCliente()) {
+    resumo.emAnalise = await Pedido.countDocuments({ cliente: req.usuario._id, status: Pedido.STATUS.EM_ANALISE });
+    resumo.aprovados = await Pedido.countDocuments({ cliente: req.usuario._id, status: Pedido.STATUS.APROVADO });
+  } else {
+    resumo.pendentes = await Pedido.countDocuments({ status: Pedido.STATUS.EM_ANALISE });
+  }
+
+  res.render('inicio', { resumo: resumo });
 }
 
 module.exports = { mostrarLogin, login, logout, inicio };

@@ -100,6 +100,13 @@ async function excluir(req, res) {
     return naoEncontrado(res);
   }
 
+  try {
+    await automovel.validarExclusao();
+  } catch (erro) {
+    req.definirMensagem('erro', mensagemDeErro(erro));
+    return res.redirect('/automoveis/' + automovel._id);
+  }
+
   await automovel.deleteOne();
 
   req.definirMensagem('sucesso', 'Automóvel excluído com sucesso!');

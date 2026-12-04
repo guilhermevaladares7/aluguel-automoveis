@@ -57,6 +57,11 @@ function rotuloProprietario(usuario) {
   return rotuloTipoAgente(usuario.tipo);
 }
 
+const rotulosParecer = {
+  APROVADO: 'Aprovado',
+  REPROVADO: 'Reprovado'
+};
+
 module.exports = {
   formatarData,
   formatarDataHora,
@@ -65,5 +70,6 @@ module.exports = {
   formatarCpf,
   formatarCnpj,
   rotuloTipoAgente,
-  rotuloProprietario
+  rotuloProprietario,
+  rotulosParecer
 };

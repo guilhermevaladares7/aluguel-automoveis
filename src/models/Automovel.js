@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { RegraNegocioError } = require('../utils/erros');
 
 function normalizarPlaca(valor) {
   if (typeof valor !== 'string') {
@@ -51,6 +52,13 @@ const automovelSchema = new mongoose.Schema({
 
 automovelSchema.methods.descricao = function () {
   return this.marca + ' ' + this.modelo + ' ' + this.ano + ' (' + this.placa + ')';
+};
+
+automovelSchema.methods.validarExclusao = async function () {
+  const temPedidos = await mongoose.model('Pedido').exists({ automovel: this._id });
+  if (temPedidos) {
+    throw new RegraNegocioError('Não é possível excluir: o automóvel possui pedidos registrados');
+  }
 };
 
 module.exports = mongoose.model('Automovel', automovelSchema);

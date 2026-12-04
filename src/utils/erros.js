@@ -7,8 +7,22 @@ const NOMES_CAMPOS = {
   cnpj: 'CNPJ',
   placa: 'placa',
   matricula: 'matrícula',
-  pedido: 'pedido'
+  pedido: 'pedido',
+  automovel: 'automóvel',
+  dataInicio: 'data de início',
+  dataFim: 'data de término',
+  ano: 'ano',
+  valorFinanciado: 'valor financiado',
+  prazoMeses: 'prazo'
 };
+
+function nomeDoCampo(campo) {
+  const nome = NOMES_CAMPOS[campo];
+  if (nome) {
+    return nome;
+  }
+  return campo;
+}
 
 class RegraNegocioError extends Error {
   constructor(mensagem) {
@@ -23,7 +37,7 @@ function mensagemDeErro(erro) {
     for (const campo of Object.keys(erro.errors)) {
       const detalhe = erro.errors[campo];
       if (detalhe instanceof mongoose.Error.CastError) {
-        mensagens.push('Valor inválido no campo ' + campo);
+        mensagens.push('Valor inválido no campo ' + nomeDoCampo(campo));
       } else {
         mensagens.push(detalhe.message);
       }
@@ -33,11 +47,7 @@ function mensagemDeErro(erro) {
 
   if (erro.code === 11000) {
     const campo = Object.keys(erro.keyPattern || {})[0];
-    let nome = NOMES_CAMPOS[campo];
-    if (!nome) {
-      nome = campo;
-    }
-    return 'Já existe um cadastro com esse ' + nome;
+    return 'Já existe um cadastro com esse ' + nomeDoCampo(campo);
   }
 
   return erro.message;

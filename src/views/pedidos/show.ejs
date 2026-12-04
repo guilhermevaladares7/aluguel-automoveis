@@ -1,0 +1,74 @@
+<%- include('../partials/cabecalho', { titulo: 'Pedido' }) %>
+
+<div class="cabecalho-pagina">
+  <div>
+    <h1>Pedido de aluguel</h1>
+    <span class="etiqueta status-<%= pedido.status %>"><%= pedido.rotuloStatus() %></span>
+  </div>
+
+  <div class="acoes">
+    <% if (usuarioLogado.ehCliente()) { %>
+      <% if (pedido.podeSerEditado()) { %>
+        <a href="/pedidos/<%= pedido._id %>/editar" class="botao">Editar</a>
+      <% } %>
+      <% if (pedido.podeSerExecutado()) { %>
+        <form action="/pedidos/<%= pedido._id %>/confirmar" method="POST" onsubmit="return confirm('Confirmar a execução do contrato de aluguel?');">
+          <button type="submit" class="botao botao-sucesso">Confirmar execução do contrato</button>
+        </form>
+      <% } %>
+      <% if (pedido.podeSerCancelado()) { %>
+        <form action="/pedidos/<%= pedido._id %>/cancelar" method="POST" onsubmit="return confirm('Cancelar este pedido?');">
+          <button type="submit" class="botao botao-perigo">Cancelar pedido</button>
+        </form>
+      <% } %>
+    <% } %>
+  </div>
+</div>
+
+<section class="cartao">
+  <h2>Dados do pedido</h2>
+  <dl class="detalhes">
+    <dt>Cliente</dt>
+    <dd>
+      <% if (usuarioLogado.ehAgente()) { %>
+        <a href="/clientes/<%= pedido.cliente._id %>"><%= pedido.cliente.nome %></a>
+      <% } else { %>
+        <%= pedido.cliente.nome %>
+      <% } %>
+    </dd>
+    <dt>Automóvel</dt>
+    <dd><a href="/automoveis/<%= pedido.automovel._id %>"><%= pedido.automovel.descricao() %></a></dd>
+    <dt>Período</dt>
+    <dd><%= formatarData(pedido.dataInicio) %> a <%= formatarData(pedido.dataFim) %> (<%= pedido.quantidadeDeDias() %> dias)</dd>
+    <dt>Criado em</dt>
+    <dd><%= formatarDataHora(pedido.dataCriacao) %></dd>
+    <dt>Agente responsável</dt>
+    <dd>
+      <% if (pedido.agente) { %>
+        <%= pedido.agente.nome %> (<%= rotuloTipoAgente(pedido.agente.tipo) %>)
+      <% } else { %>
+        Aguardando análise
+      <% } %>
+    </dd>
+  </dl>
+</section>
+
+<section class="cartao">
+  <h2>Avaliação financeira</h2>
+  <% if (pedido.avaliacao) { %>
+    <dl class="detalhes">
+      <dt>Parecer</dt>
+      <dd><span class="etiqueta status-<%= pedido.avaliacao.parecer %>"><%= rotulosParecer[pedido.avaliacao.parecer] %></span></dd>
+      <dt>Data da análise</dt>
+      <dd><%= formatarDataHora(pedido.avaliacao.data) %></dd>
+      <dt>Agente</dt>
+      <dd><%= pedido.agente.nome %></dd>
+      <dt>Observação</dt>
+      <dd><%= pedido.avaliacao.observacao %></dd>
+    </dl>
+  <% } else { %>
+    <p class="vazio">Este pedido ainda não foi avaliado.</p>
+  <% } %>
+</section>
+
+<%- include('../partials/rodape') %>

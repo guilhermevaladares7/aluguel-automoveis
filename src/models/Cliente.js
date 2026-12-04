@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const Usuario = require('./Usuario');
 const enderecoSchema = require('./Endereco');
 const { somenteDigitos } = require('../utils/texto');
+const { RegraNegocioError } = require('../utils/erros');
 
 const MAXIMO_EMPREGOS = 3;
 
@@ -50,6 +51,17 @@ clienteSchema.methods.rendaTotal = function () {
     total = total + emprego.rendimento;
   }
   return total;
+};
+
+clienteSchema.methods.validarExclusao = async function () {
+  const temPedidos = await mongoose.model('Pedido').exists({ cliente: this._id });
+  if (temPedidos) {
+    throw new RegraNegocioError('Não é possível excluir: o cliente possui pedidos registrados');
+  }
+  const temAutomoveis = await mongoose.model('Automovel').exists({ proprietario: this._id });
+  if (temAutomoveis) {
+    throw new RegraNegocioError('Não é possível excluir: o cliente é proprietário de automóveis');
+  }
 };
 
 const Cliente = Usuario.discriminator('Cliente', clienteSchema, Usuario.PERFIS.CLIENTE);

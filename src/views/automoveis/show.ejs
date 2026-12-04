@@ -2,6 +2,9 @@
 
 <div class="cabecalho-pagina">
   <h1><%= automovel.marca %> <%= automovel.modelo %></h1>
+  <% if (usuarioLogado.ehCliente()) { %>
+    <a href="/pedidos/novo?automovel=<%= automovel._id %>" class="botao">Solicitar aluguel</a>
+  <% } %>
   <% if (usuarioLogado.ehAgente()) { %>
     <div class="acoes">
       <a href="/automoveis/<%= automovel._id %>/editar" class="botao">Editar</a>
