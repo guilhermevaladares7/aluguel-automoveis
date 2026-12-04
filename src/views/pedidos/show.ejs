@@ -25,6 +25,9 @@
       <% if (pedido.podeSerAvaliado()) { %>
         <a href="/avaliacoes/<%= pedido._id %>" class="botao">Avaliar pedido</a>
       <% } %>
+      <% if (usuarioLogado.ehBanco() && pedido.podeReceberContrato() && !contrato) { %>
+        <a href="/contratos/novo/<%= pedido._id %>" class="botao botao-sucesso">Conceder crédito</a>
+      <% } %>
     <% } %>
   </div>
 </div>
@@ -72,6 +75,21 @@
     </dl>
   <% } else { %>
     <p class="vazio">Este pedido ainda não foi avaliado.</p>
+  <% } %>
+</section>
+
+<section class="cartao">
+  <h2>Contrato de crédito</h2>
+  <% if (contrato) { %>
+    <dl class="detalhes">
+      <dt>Banco</dt><dd><%= contrato.banco.nome %></dd>
+      <dt>Valor financiado</dt><dd><%= formatarMoeda(contrato.valorFinanciado) %></dd>
+      <dt>Prazo</dt><dd><%= contrato.prazoMeses %> meses (parcela de <%= formatarMoeda(contrato.valorParcela()) %>)</dd>
+      <dt>Situação</dt><dd><span class="etiqueta etiqueta-neutra"><%= contrato.rotuloSituacao() %></span></dd>
+      <dt>Concedido em</dt><dd><%= formatarData(contrato.dataConcessao) %></dd>
+    </dl>
+  <% } else { %>
+    <p class="vazio">Este pedido não possui contrato de crédito (opcional).</p>
   <% } %>
 </section>
 

@@ -42,6 +42,10 @@ agenteSchema.methods.validarExclusao = async function () {
   if (temAutomoveis) {
     throw new RegraNegocioError('Não é possível excluir: o agente é proprietário de automóveis');
   }
+  const concedeuContratos = await mongoose.model('ContratoCredito').exists({ banco: this._id });
+  if (concedeuContratos) {
+    throw new RegraNegocioError('Não é possível excluir: o banco concedeu contratos de crédito');
+  }
 };
 
 const Agente = Usuario.discriminator('Agente', agenteSchema, Usuario.PERFIS.AGENTE);

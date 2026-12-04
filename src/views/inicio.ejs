@@ -52,6 +52,12 @@
       <strong>Agentes</strong>
       <span>Empresas e bancos cadastrados</span>
     </a>
+    <% if (usuarioLogado.ehBanco()) { %>
+      <a href="/contratos" class="atalho">
+        <strong>Contratos de crédito</strong>
+        <span>Contratos concedidos pelo seu banco</span>
+      </a>
+    <% } %>
   </div>
 <% } %>
 

@@ -1,5 +1,6 @@
 const Pedido = require('../models/Pedido');
 const Automovel = require('../models/Automovel');
+const ContratoCredito = require('../models/ContratoCredito');
 const { mensagemDeErro } = require('../utils/erros');
 const { negarAcesso } = require('../middlewares/autenticacao');
 
@@ -79,7 +80,9 @@ async function detalhar(req, res) {
     return negarAcesso(res);
   }
 
-  res.render('pedidos/show', { pedido: pedido });
+  const contrato = await ContratoCredito.findOne({ pedido: pedido._id }).populate('banco');
+
+  res.render('pedidos/show', { pedido: pedido, contrato: contrato });
 }
 
 async function novo(req, res) {
@@ -155,6 +158,10 @@ async function cancelar(req, res) {
   try {
     pedido.cancelar();
     await pedido.save();
+    await ContratoCredito.updateOne(
+      { pedido: pedido._id },
+      { situacao: ContratoCredito.SITUACOES.CANCELADO }
+    );
     req.definirMensagem('sucesso', 'Pedido cancelado.');
   } catch (erro) {
     req.definirMensagem('erro', mensagemDeErro(erro));

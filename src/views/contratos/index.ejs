@@ -1,0 +1,52 @@
+<%- include('../partials/cabecalho', { titulo: 'Contratos de crédito' }) %>
+
+<div class="cabecalho-pagina">
+  <div>
+    <h1>Contratos de crédito</h1>
+    <p class="subtitulo">Contratos concedidos por <%= usuarioLogado.nome %>. Para conceder um novo, abra um pedido aprovado.</p>
+  </div>
+  <a href="/pedidos?status=APROVADO" class="botao">Ver pedidos aprovados</a>
+</div>
+
+<% if (contratos.length === 0) { %>
+  <p class="vazio">Nenhum contrato concedido.</p>
+<% } else { %>
+  <table class="tabela">
+    <thead>
+      <tr>
+        <th>Concedido em</th>
+        <th>Cliente</th>
+        <th>Automóvel</th>
+        <th>Valor</th>
+        <th>Prazo</th>
+        <th>Parcela</th>
+        <th>Situação</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% for (const contrato of contratos) { %>
+        <tr>
+          <td><%= formatarData(contrato.dataConcessao) %></td>
+          <td><%= contrato.pedido.cliente.nome %></td>
+          <td><%= contrato.pedido.automovel.descricao() %></td>
+          <td><%= formatarMoeda(contrato.valorFinanciado) %></td>
+          <td><%= contrato.prazoMeses %> meses</td>
+          <td><%= formatarMoeda(contrato.valorParcela()) %></td>
+          <td><span class="etiqueta etiqueta-neutra"><%= contrato.rotuloSituacao() %></span></td>
+          <td>
+            <div class="acoes">
+              <a href="/pedidos/<%= contrato.pedido._id %>">Pedido</a>
+              <a href="/contratos/<%= contrato._id %>/editar">Editar</a>
+              <form action="/contratos/<%= contrato._id %>/excluir" method="POST" onsubmit="return confirm('Excluir este contrato?');">
+                <button type="submit" class="botao botao-perigo botao-pequeno">Excluir</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+<% } %>
+
+<%- include('../partials/rodape') %>
