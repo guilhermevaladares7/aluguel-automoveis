@@ -1,0 +1,39 @@
+<%- include('../partials/cabecalho', { titulo: 'Pedidos pendentes' }) %>
+
+<div class="cabecalho-pagina">
+  <div>
+    <h1>Pedidos pendentes</h1>
+    <p class="subtitulo">Pedidos em análise aguardando avaliação financeira, do mais antigo para o mais recente.</p>
+  </div>
+</div>
+
+<% if (pedidos.length === 0) { %>
+  <p class="vazio">Nenhum pedido aguardando avaliação.</p>
+<% } else { %>
+  <table class="tabela">
+    <thead>
+      <tr>
+        <th>Criado em</th>
+        <th>Cliente</th>
+        <th>Renda total</th>
+        <th>Automóvel</th>
+        <th>Período</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% for (const pedido of pedidos) { %>
+        <tr>
+          <td><%= formatarDataHora(pedido.dataCriacao) %></td>
+          <td><%= pedido.cliente.nome %></td>
+          <td><%= formatarMoeda(pedido.cliente.rendaTotal()) %></td>
+          <td><%= pedido.automovel.descricao() %></td>
+          <td><%= formatarData(pedido.dataInicio) %> a <%= formatarData(pedido.dataFim) %></td>
+          <td><a href="/avaliacoes/<%= pedido._id %>" class="botao botao-pequeno">Avaliar</a></td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+<% } %>
+
+<%- include('../partials/rodape') %>

@@ -127,6 +127,13 @@ async function excluir(req, res) {
     return negarAcesso(res);
   }
 
+  try {
+    await agente.validarExclusao();
+  } catch (erro) {
+    req.definirMensagem('erro', mensagemDeErro(erro));
+    return res.redirect('/agentes/' + agente._id);
+  }
+
   await agente.deleteOne();
 
   req.session.destroy(() => {

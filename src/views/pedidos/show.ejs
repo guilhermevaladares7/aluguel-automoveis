@@ -21,6 +21,10 @@
           <button type="submit" class="botao botao-perigo">Cancelar pedido</button>
         </form>
       <% } %>
+    <% } else { %>
+      <% if (pedido.podeSerAvaliado()) { %>
+        <a href="/avaliacoes/<%= pedido._id %>" class="botao">Avaliar pedido</a>
+      <% } %>
     <% } %>
   </div>
 </div>

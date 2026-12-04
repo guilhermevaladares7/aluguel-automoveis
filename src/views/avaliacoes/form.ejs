@@ -1,0 +1,63 @@
+<%- include('../partials/cabecalho', { titulo: 'Avaliar pedido' }) %>
+
+<h1>Avaliação financeira</h1>
+<p class="subtitulo">Analise os dados do cliente e registre o parecer. O status do pedido será atualizado automaticamente.</p>
+
+<section class="cartao">
+  <h2>Pedido</h2>
+  <dl class="detalhes">
+    <dt>Automóvel</dt><dd><%= pedido.automovel.descricao() %></dd>
+    <dt>Período</dt><dd><%= formatarData(pedido.dataInicio) %> a <%= formatarData(pedido.dataFim) %> (<%= pedido.quantidadeDeDias() %> dias)</dd>
+    <dt>Criado em</dt><dd><%= formatarDataHora(pedido.dataCriacao) %></dd>
+  </dl>
+</section>
+
+<section class="cartao">
+  <h2>Cliente</h2>
+  <dl class="detalhes">
+    <dt>Nome</dt><dd><a href="/clientes/<%= pedido.cliente._id %>"><%= pedido.cliente.nome %></a></dd>
+    <dt>CPF</dt><dd><%= formatarCpf(pedido.cliente.cpf) %></dd>
+    <dt>Profissão</dt><dd><%= pedido.cliente.profissao %></dd>
+    <dt>Vínculos</dt>
+    <dd>
+      <% if (pedido.cliente.empregos.length === 0) { %>
+        Nenhum vínculo informado
+      <% } else { %>
+        <% for (const emprego of pedido.cliente.empregos) { %>
+          <div><%= emprego.entidade %>: <%= formatarMoeda(emprego.rendimento) %></div>
+        <% } %>
+      <% } %>
+    </dd>
+    <dt>Renda total</dt><dd><strong><%= formatarMoeda(pedido.cliente.rendaTotal()) %></strong></dd>
+  </dl>
+</section>
+
+<section class="cartao">
+  <h2>Parecer</h2>
+
+  <% if (erro) { %>
+    <div class="alerta alerta-erro"><%= erro %></div>
+  <% } %>
+
+  <form action="/avaliacoes/<%= pedido._id %>" method="POST" class="formulario">
+    <div class="opcoes-radio">
+      <label>
+        <input type="radio" name="parecer" value="APROVADO" <% if (parecer === 'APROVADO') { %>checked<% } %> required>
+        Aprovar
+      </label>
+      <label>
+        <input type="radio" name="parecer" value="REPROVADO" <% if (parecer === 'REPROVADO') { %>checked<% } %>>
+        Reprovar
+      </label>
+    </div>
+    <label>Observação / justificativa
+      <textarea name="observacao" rows="4" required><%= observacao %></textarea>
+    </label>
+    <div class="acoes">
+      <button type="submit" class="botao">Registrar avaliação</button>
+      <a href="/avaliacoes" class="botao botao-secundario">Voltar</a>
+    </div>
+  </form>
+</section>
+
+<%- include('../partials/rodape') %>
