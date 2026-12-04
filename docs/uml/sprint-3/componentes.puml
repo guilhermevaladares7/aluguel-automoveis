@@ -1,0 +1,59 @@
+@startuml componentes
+title Diagrama de Componentes - Sprint 3 (final)
+skinparam componentStyle uml2
+
+actor "Cliente / Agente" as Usuario
+
+node "Navegador" {
+  [Páginas HTML + CSS] as Paginas
+}
+
+node "Servidor Node.js (Express)" {
+  component "Rotas" as Rotas {
+    portin "HTTP" as PortaHttp
+  }
+  component "Middlewares" as Middlewares
+  component "Sessão\n(express-session)" as Sessao
+
+  package "Controllers" as PControllers {
+    [authController]
+    [clienteController]
+    [agenteController]
+    [automovelController]
+    [pedidoController]
+    [avaliacaoController]
+    [contratoController]
+  }
+
+  package "Models (Mongoose)" as PModels {
+    [Usuario / Cliente / Agente] as MUsuario
+    [Automovel] as MAutomovel
+    [Pedido] as MPedido
+    [ContratoCredito] as MContrato
+  }
+
+  component "Views (EJS)" as Views
+}
+
+database "MongoDB" {
+  [usuarios] as CUsuarios
+  [automoveis] as CAutomoveis
+  [pedidos] as CPedidos
+  [contratos_credito] as CContratos
+  [sessions] as CSessoes
+}
+
+Usuario --> Paginas
+Paginas --> PortaHttp : requisição HTTP
+Rotas --> Sessao
+Rotas --> Middlewares
+Rotas --> PControllers
+PControllers --> PModels
+PControllers --> Views
+Views ..> Paginas : HTML gerado
+MUsuario --> CUsuarios
+MAutomovel --> CAutomoveis
+MPedido --> CPedidos
+MContrato --> CContratos
+Sessao --> CSessoes : connect-mongo
+@enduml

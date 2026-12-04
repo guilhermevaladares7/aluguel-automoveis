@@ -1,0 +1,27 @@
+@startuml estados-pedido
+title Diagrama de Estados - Pedido de Aluguel (Sprint 3)
+
+[*] --> EmAnalise : cliente cria o pedido
+
+state "Em análise" as EmAnalise
+state "Aprovado" as Aprovado
+state "Reprovado" as Reprovado
+state "Cancelado" as Cancelado
+state "Contrato em execução" as EmExecucao
+
+EmAnalise --> EmAnalise : cliente edita
+EmAnalise --> Aprovado : agente avalia\n[parecer = aprovado e automóvel livre no período]
+EmAnalise --> Reprovado : agente avalia\n[parecer = reprovado]
+EmAnalise --> Cancelado : cliente cancela
+Aprovado --> Cancelado : cliente cancela\n/ contrato de crédito cancelado
+Aprovado --> EmExecucao : cliente confirma a execução
+
+Reprovado --> [*]
+Cancelado --> [*]
+EmExecucao --> [*]
+
+note right of Cancelado
+  Um pedido cancelado não pode
+  ser aprovado nem colocado em execução.
+end note
+@enduml

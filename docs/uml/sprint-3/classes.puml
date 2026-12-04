@@ -1,0 +1,146 @@
+@startuml classes
+title Diagrama de Classes - Sprint 3 (final, coerente com o código)
+skinparam classAttributeIconSize 0
+hide empty members
+
+enum Perfil <<enumeration>> {
+  CLIENTE
+  AGENTE
+}
+
+enum TipoAgente <<enumeration>> {
+  EMPRESA
+  BANCO
+}
+
+enum StatusPedido <<enumeration>> {
+  EM_ANALISE
+  APROVADO
+  REPROVADO
+  CANCELADO
+  CONTRATO_EM_EXECUCAO
+}
+
+enum Parecer <<enumeration>> {
+  APROVADO
+  REPROVADO
+}
+
+enum SituacaoCredito <<enumeration>> {
+  ATIVO
+  QUITADO
+  INADIMPLENTE
+  CANCELADO
+}
+
+abstract class Usuario {
+  - nome: String
+  - email: String
+  - senha: String
+  - perfil: Perfil
+  + definirSenha(senhaPura: String): void
+  + verificarSenha(senhaPura: String): boolean
+  + ehCliente(): boolean
+  + ehAgente(): boolean
+}
+
+class Cliente {
+  - cpf: String
+  - rg: String
+  - profissao: String
+  + rendaTotal(): Number
+  + validarExclusao(): void
+}
+
+class Agente {
+  - cnpj: String
+  - tipo: TipoAgente
+  + ehBanco(): boolean
+  + validarExclusao(): void
+}
+
+class Endereco {
+  - logradouro: String
+  - bairro: String
+  - cidade: String
+  - uf: String
+  - cep: String
+  + formatar(): String
+}
+
+class Emprego {
+  - entidade: String
+  - rendimento: Number
+}
+
+class Automovel {
+  - matricula: String
+  - placa: String
+  - marca: String
+  - modelo: String
+  - ano: Number
+  + descricao(): String
+  + validarExclusao(): void
+}
+
+class Pedido {
+  - dataInicio: Date
+  - dataFim: Date
+  - dataCriacao: Date
+  - status: StatusPedido
+  + pertenceAo(usuario: Usuario): boolean
+  + quantidadeDeDias(): Number
+  + podeSerEditado(): boolean
+  + podeSerCancelado(): boolean
+  + podeSerAvaliado(): boolean
+  + podeSerExecutado(): boolean
+  + podeReceberContrato(): boolean
+  + validarReserva(): void
+  + verificarDisponibilidade(): void
+  + cancelar(): void
+  + avaliar(agente: Agente, parecer: Parecer, observacao: String): void
+  + confirmarExecucao(): void
+}
+
+class AvaliacaoFinanceira {
+  - data: Date
+  - parecer: Parecer
+  - observacao: String
+}
+
+class ContratoCredito {
+  - valorFinanciado: Number
+  - prazoMeses: Number
+  - situacao: SituacaoCredito
+  - dataConcessao: Date
+  + pertenceAo(banco: Agente): boolean
+  + valorParcela(): Number
+  + {static} conceder(pedido: Pedido, banco: Agente, dados): ContratoCredito
+}
+
+Usuario <|-- Cliente
+Usuario <|-- Agente
+
+Cliente *-- "1" Endereco
+Agente *-- "1" Endereco
+Cliente *-- "0..3" Emprego
+
+Pedido "0..*" --> "1" Cliente : cliente
+Pedido "0..*" --> "1" Automovel : automovel
+Pedido "0..*" --> "0..1" Agente : agente responsável
+Pedido *-- "0..1" AvaliacaoFinanceira : avaliacao
+AvaliacaoFinanceira "0..*" --> "1" Agente : agente
+ContratoCredito "0..1" --> "1" Pedido : pedido
+ContratoCredito "0..*" --> "1" Agente : banco
+Automovel "0..*" --> "1" Usuario : proprietario
+
+note bottom of ContratoCredito
+  O banco precisa ser um Agente com tipo = BANCO
+  (validado no model).
+end note
+
+note right of Automovel
+  O proprietário é um Usuario cadastrado:
+  Cliente, ou Agente do tipo EMPRESA ou BANCO.
+end note
+@enduml

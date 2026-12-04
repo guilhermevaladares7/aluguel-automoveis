@@ -1,0 +1,65 @@
+@startuml casos-de-uso
+title Diagrama de Casos de Uso - Sprint 3 (final)
+left to right direction
+skinparam packageStyle rectangle
+skinparam actorStyle awesome
+
+actor "Visitante" as Visitante
+actor "Cliente" as Cliente
+actor "Agente" as Agente
+actor "Agente Banco" as Banco
+
+Banco -|> Agente
+
+rectangle "Sistema de Aluguel de Automóveis" {
+  usecase "Cadastrar cliente" as UC01
+  usecase "Cadastrar agente" as UC02
+  usecase "Entrar no sistema" as UC03
+  usecase "Manter próprio cadastro\n(consultar, editar, excluir)" as UC04
+  usecase "Consultar automóveis" as UC05
+  usecase "Criar pedido de aluguel" as UC06
+  usecase "Editar pedido" as UC07
+  usecase "Cancelar pedido" as UC08
+  usecase "Consultar status dos pedidos" as UC09
+  usecase "Confirmar execução do contrato" as UC10
+  usecase "Consultar clientes" as UC11
+  usecase "Consultar agentes" as UC12
+  usecase "Manter automóveis" as UC13
+  usecase "Consultar pedidos pendentes" as UC14
+  usecase "Registrar avaliação financeira" as UC15
+  usecase "Atualizar status do pedido" as UC16
+  usecase "Verificar disponibilidade\ndo automóvel" as UC17
+  usecase "Conceder contrato de crédito" as UC18
+  usecase "Manter contratos de crédito" as UC19
+}
+
+Visitante --> UC01
+Visitante --> UC02
+Visitante --> UC03
+
+Cliente --> UC04
+Cliente --> UC05
+Cliente --> UC06
+Cliente --> UC07
+Cliente --> UC08
+Cliente --> UC09
+Cliente --> UC10
+
+Agente --> UC04
+Agente --> UC05
+Agente --> UC09
+Agente --> UC11
+Agente --> UC12
+Agente --> UC13
+Agente --> UC14
+Agente --> UC15
+
+Banco --> UC18
+Banco --> UC19
+
+UC06 ..> UC17 : <<include>>
+UC07 ..> UC17 : <<include>>
+UC15 ..> UC16 : <<include>>
+UC08 ..> UC16 : <<include>>
+UC10 ..> UC16 : <<include>>
+@enduml

@@ -1,0 +1,78 @@
+@startuml pacotes
+title Diagrama de Pacotes - Sprint 3 (final)
+skinparam packageStyle folder
+
+package "src" {
+  package "routes" as routes {
+    class authRoutes
+    class clienteRoutes
+    class agenteRoutes
+    class automovelRoutes
+    class pedidoRoutes
+    class avaliacaoRoutes
+    class contratoRoutes
+  }
+  package "middlewares" as middlewares {
+    class autenticacao
+    class mensagens
+    class validarId
+  }
+  package "controllers" as controllers {
+    class authController
+    class clienteController
+    class agenteController
+    class automovelController
+    class pedidoController
+    class avaliacaoController
+    class contratoController
+  }
+  package "models" as models {
+    class Usuario
+    class Cliente
+    class Agente
+    class Endereco
+    class Automovel
+    class Pedido
+    class ContratoCredito
+  }
+  package "views" as views {
+    class "auth/*.ejs" as vAuth
+    class "clientes/*.ejs" as vClientes
+    class "agentes/*.ejs" as vAgentes
+    class "automoveis/*.ejs" as vAutomoveis
+    class "pedidos/*.ejs" as vPedidos
+    class "avaliacoes/*.ejs" as vAvaliacoes
+    class "contratos/*.ejs" as vContratos
+    class "partials/*.ejs" as vPartials
+  }
+  package "utils" as utils {
+    class erros
+    class formatacao
+    class texto
+  }
+  package "config" as config {
+    class database
+  }
+  package "public" as public {
+    class "css/style.css" as css
+  }
+}
+
+package "scripts" as scripts {
+  class seed
+}
+
+hide members
+hide circle
+
+routes ..> middlewares : aplica
+routes ..> controllers : encaminha
+controllers ..> models : usa
+controllers ..> views : renderiza
+controllers ..> utils : usa
+middlewares ..> models : consulta usuário
+models ..> utils : usa
+views ..> public : referencia
+config ..> models : conecta
+scripts ..> models : popula
+@enduml
