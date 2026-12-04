@@ -1,0 +1,44 @@
+<%- include('../partials/cabecalho', { titulo: 'Automóveis' }) %>
+
+<div class="cabecalho-pagina">
+  <h1>Automóveis</h1>
+  <% if (usuarioLogado.ehAgente()) { %>
+    <a href="/automoveis/novo" class="botao">Novo automóvel</a>
+  <% } %>
+</div>
+
+<% if (automoveis.length === 0) { %>
+  <p class="vazio">Nenhum automóvel cadastrado.</p>
+<% } else { %>
+  <table class="tabela">
+    <thead>
+      <tr>
+        <th>Marca / Modelo</th>
+        <th>Ano</th>
+        <th>Placa</th>
+        <th>Matrícula</th>
+        <th>Proprietário</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% for (const automovel of automoveis) { %>
+        <tr>
+          <td><%= automovel.marca %> <%= automovel.modelo %></td>
+          <td><%= automovel.ano %></td>
+          <td><%= automovel.placa %></td>
+          <td><%= automovel.matricula %></td>
+          <td>
+            <% if (automovel.proprietario) { %>
+              <%= automovel.proprietario.nome %>
+            <% } %>
+            <span class="etiqueta etiqueta-neutra"><%= rotuloProprietario(automovel.proprietario) %></span>
+          </td>
+          <td><a href="/automoveis/<%= automovel._id %>">Detalhes</a></td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+<% } %>
+
+<%- include('../partials/rodape') %>

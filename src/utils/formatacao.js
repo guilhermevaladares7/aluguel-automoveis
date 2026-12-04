@@ -47,6 +47,16 @@ function rotuloTipoAgente(tipo) {
   return 'Empresa';
 }
 
+function rotuloProprietario(usuario) {
+  if (!usuario) {
+    return 'Não identificado';
+  }
+  if (usuario.perfil === 'CLIENTE') {
+    return 'Cliente';
+  }
+  return rotuloTipoAgente(usuario.tipo);
+}
+
 module.exports = {
   formatarData,
   formatarDataHora,
@@ -54,5 +64,6 @@ module.exports = {
   formatarMoeda,
   formatarCpf,
   formatarCnpj,
-  rotuloTipoAgente
+  rotuloTipoAgente,
+  rotuloProprietario
 };

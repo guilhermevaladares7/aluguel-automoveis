@@ -1,0 +1,77 @@
+<%
+  let tituloPagina = 'Novo automóvel';
+  let acao = '/automoveis';
+  if (edicao) {
+    tituloPagina = 'Editar automóvel';
+    acao = '/automoveis/' + automovel._id + '/editar';
+  }
+  const proprietarioAtual = String(automovel.proprietario || '');
+  const grupos = [
+    { rotulo: 'Clientes', itens: proprietarios.filter((p) => p.perfil === 'CLIENTE') },
+    { rotulo: 'Empresas', itens: proprietarios.filter((p) => p.perfil === 'AGENTE' && p.tipo === 'EMPRESA') },
+    { rotulo: 'Bancos', itens: proprietarios.filter((p) => p.perfil === 'AGENTE' && p.tipo === 'BANCO') }
+  ];
+%>
+<%- include('../partials/cabecalho', { titulo: tituloPagina }) %>
+
+<section class="cartao">
+  <h1><%= tituloPagina %></h1>
+
+  <% if (erro) { %>
+    <div class="alerta alerta-erro"><%= erro %></div>
+  <% } %>
+
+  <form action="<%= acao %>" method="POST" class="formulario">
+    <fieldset>
+      <legend>Identificação</legend>
+      <div class="linha">
+        <label>Matrícula
+          <input type="text" name="matricula" value="<%= automovel.matricula || '' %>" required>
+        </label>
+        <label>Placa
+          <input type="text" name="placa" value="<%= automovel.placa || '' %>" placeholder="ABC1D23" required>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Veículo</legend>
+      <div class="linha">
+        <label>Marca
+          <input type="text" name="marca" value="<%= automovel.marca || '' %>" required>
+        </label>
+        <label>Modelo
+          <input type="text" name="modelo" value="<%= automovel.modelo || '' %>" required>
+        </label>
+        <label>Ano
+          <input type="number" name="ano" value="<%= automovel.ano || '' %>" min="1950" required>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Proprietário atual</legend>
+      <label>Cliente, empresa ou banco
+        <select name="proprietario" required>
+          <option value="">Selecione...</option>
+          <% for (const grupo of grupos) { %>
+            <% if (grupo.itens.length > 0) { %>
+              <optgroup label="<%= grupo.rotulo %>">
+                <% for (const pessoa of grupo.itens) { %>
+                  <option value="<%= pessoa._id %>" <% if (String(pessoa._id) === proprietarioAtual) { %>selected<% } %>><%= pessoa.nome %></option>
+                <% } %>
+              </optgroup>
+            <% } %>
+          <% } %>
+        </select>
+      </label>
+    </fieldset>
+
+    <div class="acoes">
+      <button type="submit" class="botao"><% if (edicao) { %>Salvar alterações<% } else { %>Cadastrar<% } %></button>
+      <a href="/automoveis" class="botao botao-secundario">Cancelar</a>
+    </div>
+  </form>
+</section>
+
+<%- include('../partials/rodape') %>
