@@ -348,6 +348,7 @@ O projeto não foi publicado. Para colocá-lo em produção, por exemplo no Rend
 ├── docs/                        # 📚 Documentação
 │   ├── historias-de-usuario.md  # 📝 Histórias de usuário com critérios de aceitação
 │   ├── img/logo.svg             # 🖼️ Logo do projeto
+│   ├── img/telas/               # 📸 Capturas de tela usadas no README
 │   └── uml/                     # 📐 Diagramas PlantUML por sprint
 │       ├── README.md            # 🔄 Evolução dos modelos entre as sprints
 │       ├── sprint-1/            # Casos de uso, classes e pacotes (modelo inicial)
@@ -393,6 +394,22 @@ O projeto não foi publicado. Para colocá-lo em produção, por exemplo no Rend
 2. **Agente:** entra como `locadora@email.com` → **Pendentes** → **Avaliar** → vê a renda do cliente → escolhe o parecer e escreve a justificativa → o status muda para **Aprovado** ou **Reprovado**.
 3. **Banco:** entra como `banco@email.com` → abre um pedido **Aprovado** → **Conceder crédito** → informa valor e prazo → o contrato aparece no pedido e em **Contratos**.
 4. **Cliente:** abre o pedido aprovado → **Confirmar execução do contrato** → o status muda para **Contrato em execução**.
+
+### 📸 Telas do sistema
+
+*Capturas feitas com os dados do `npm run seed`.*
+
+| Painel do agente (banco) | Vitrine de automóveis |
+| :---: | :---: |
+| <img src="docs/img/telas/01-painel-banco.png" alt="Painel do banco com totais por status" width="420px"> | <img src="docs/img/telas/02-automoveis.png" alt="Automóveis em cards" width="420px"> |
+| **Pedidos pendentes (agente)** | **Avaliação financeira** |
+| <img src="docs/img/telas/03-pendentes.png" alt="Pedidos pendentes com renda do cliente" width="420px"> | <img src="docs/img/telas/04-avaliacao.jpg" alt="Formulário de avaliação financeira" width="420px"> |
+| **Histórico do pedido (linha do tempo)** | **Avaliação e contrato de crédito no pedido** |
+| <img src="docs/img/telas/05-historico-pedido.jpg" alt="Linha do tempo do pedido" width="420px"> | <img src="docs/img/telas/06-avaliacao-e-contrato.jpg" alt="Avaliação e contrato de crédito" width="420px"> |
+| **Todos os pedidos (agente)** | **Meus pedidos (cliente)** |
+| <img src="docs/img/telas/07-pedidos-agente.png" alt="Lista de pedidos com filtro por status" width="420px"> | <img src="docs/img/telas/08-meus-pedidos-cliente.png" alt="Pedidos da cliente" width="420px"> |
+| **Clientes (agente)** | **Cadastro da cliente com vínculos** |
+| <img src="docs/img/telas/09-clientes.png" alt="Lista de clientes com renda total" width="420px"> | <img src="docs/img/telas/10-cliente-detalhes.png" alt="Detalhes da cliente e vínculos empregatícios" width="420px"> |
 
 ### 🗺️ Mapa de rotas
 

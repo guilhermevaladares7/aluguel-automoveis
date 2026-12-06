@@ -171,7 +171,8 @@ async function popular() {
     pedido: pedidoEmExecucao._id,
     banco: banco._id,
     valorFinanciado: 4500,
-    prazoMeses: 10
+    prazoMeses: 10,
+    dataConcessao: horasAtras(80)
   });
 
   console.log('Banco populado com sucesso!');
