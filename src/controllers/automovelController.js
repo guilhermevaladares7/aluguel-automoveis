@@ -62,7 +62,7 @@ async function criar(req, res) {
     req.definirMensagem('sucesso', 'Automóvel cadastrado com sucesso!');
     res.redirect('/automoveis/' + automovel._id);
   } catch (erro) {
-    await renderizarFormulario(res, 400, { automovel: dados, edicao: false, erro: mensagemDeErro(erro) });
+    await renderizarFormulario(res, 422, { automovel: dados, edicao: false, erro: mensagemDeErro(erro) });
   }
 }
 
@@ -90,7 +90,7 @@ async function atualizar(req, res) {
     res.redirect('/automoveis/' + automovel._id);
   } catch (erro) {
     dados._id = automovel._id;
-    await renderizarFormulario(res, 400, { automovel: dados, edicao: true, erro: mensagemDeErro(erro) });
+    await renderizarFormulario(res, 422, { automovel: dados, edicao: true, erro: mensagemDeErro(erro) });
   }
 }
 

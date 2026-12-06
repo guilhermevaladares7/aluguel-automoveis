@@ -13,7 +13,7 @@ router.get('/novo', exigirCliente, pedidoController.novo);
 router.post('/', exigirCliente, pedidoController.criar);
 router.get('/:id', pedidoController.detalhar);
 router.get('/:id/editar', exigirCliente, pedidoController.editar);
-router.post('/:id/editar', exigirCliente, pedidoController.atualizar);
+router.put('/:id', exigirCliente, pedidoController.atualizar);
 router.post('/:id/cancelar', exigirCliente, pedidoController.cancelar);
 router.post('/:id/confirmar', exigirCliente, pedidoController.confirmarExecucao);
 

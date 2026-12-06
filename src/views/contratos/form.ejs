@@ -3,7 +3,7 @@
   let acao = '/contratos/novo/' + pedido._id;
   if (edicao) {
     tituloPagina = 'Editar contrato de crédito';
-    acao = '/contratos/' + contrato._id + '/editar';
+    acao = '/contratos/' + contrato._id + '?_method=PUT';
   }
 %>
 <%- include('../partials/cabecalho', { titulo: tituloPagina }) %>
@@ -16,7 +16,7 @@
     <dt>Cliente</dt><dd><%= pedido.cliente.nome %> &middot; renda total <%= formatarMoeda(pedido.cliente.rendaTotal()) %></dd>
     <dt>Automóvel</dt><dd><%= pedido.automovel.descricao() %></dd>
     <dt>Período</dt><dd><%= formatarData(pedido.dataInicio) %> a <%= formatarData(pedido.dataFim) %></dd>
-    <dt>Status</dt><dd><span class="etiqueta status-<%= pedido.status %>"><%= pedido.rotuloStatus() %></span></dd>
+    <dt>Status</dt><dd><%- include('../partials/status-pedido', { pedido: pedido }) %></dd>
   </dl>
 </section>
 

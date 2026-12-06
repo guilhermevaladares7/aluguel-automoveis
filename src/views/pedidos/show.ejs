@@ -3,7 +3,7 @@
 <div class="cabecalho-pagina">
   <div>
     <h1>Pedido de aluguel</h1>
-    <span class="etiqueta status-<%= pedido.status %>"><%= pedido.rotuloStatus() %></span>
+    <%- include('../partials/status-pedido', { pedido: pedido }) %>
   </div>
 
   <div class="acoes">

@@ -13,7 +13,7 @@ router.get('/', contratoController.listar);
 router.get('/novo/:pedidoId', contratoController.novo);
 router.post('/novo/:pedidoId', contratoController.criar);
 router.get('/:id/editar', contratoController.editar);
-router.post('/:id/editar', contratoController.atualizar);
-router.post('/:id/excluir', contratoController.excluir);
+router.put('/:id', contratoController.atualizar);
+router.delete('/:id', contratoController.excluir);
 
 module.exports = router;

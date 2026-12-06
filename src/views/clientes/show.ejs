@@ -5,7 +5,7 @@
   <% if (usuarioLogado._id.equals(cliente._id)) { %>
     <div class="acoes">
       <a href="/clientes/<%= cliente._id %>/editar" class="botao">Editar</a>
-      <form action="/clientes/<%= cliente._id %>/excluir" method="POST" onsubmit="return confirm('Tem certeza que deseja excluir sua conta?');">
+      <form action="/clientes/<%= cliente._id %>?_method=DELETE" method="POST" onsubmit="return confirm('Tem certeza que deseja excluir sua conta?');">
         <button type="submit" class="botao botao-perigo">Excluir conta</button>
       </form>
     </div>

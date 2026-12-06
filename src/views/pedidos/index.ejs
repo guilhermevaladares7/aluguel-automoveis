@@ -41,7 +41,7 @@
           <% if (usuarioLogado.ehAgente()) { %><td><%= pedido.cliente.nome %></td><% } %>
           <td><%= pedido.automovel.descricao() %></td>
           <td><%= formatarData(pedido.dataInicio) %> a <%= formatarData(pedido.dataFim) %></td>
-          <td><span class="etiqueta status-<%= pedido.status %>"><%= pedido.rotuloStatus() %></span></td>
+          <td><%- include('../partials/status-pedido', { pedido: pedido }) %></td>
           <td><a href="/pedidos/<%= pedido._id %>">Detalhes</a></td>
         </tr>
       <% } %>

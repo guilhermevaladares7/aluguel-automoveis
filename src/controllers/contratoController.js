@@ -1,5 +1,6 @@
 const ContratoCredito = require('../models/ContratoCredito');
 const Pedido = require('../models/Pedido');
+const { concederContrato } = require('../services/contratoService');
 const { mensagemDeErro } = require('../utils/erros');
 const { negarAcesso } = require('../middlewares/autenticacao');
 
@@ -77,11 +78,11 @@ async function criar(req, res) {
   };
 
   try {
-    await ContratoCredito.conceder(pedido, req.usuario, dados);
+    await concederContrato(pedido, req.usuario, dados);
     req.definirMensagem('sucesso', 'Contrato de crédito concedido com sucesso!');
     res.redirect('/pedidos/' + pedido._id);
   } catch (erro) {
-    renderizarFormulario(res, 400, { contrato: dados, pedido: pedido, edicao: false, erro: mensagemDeErro(erro) });
+    renderizarFormulario(res, 422, { contrato: dados, pedido: pedido, edicao: false, erro: mensagemDeErro(erro) });
   }
 }
 
@@ -108,7 +109,7 @@ async function atualizar(req, res) {
     req.definirMensagem('sucesso', 'Contrato atualizado com sucesso!');
     res.redirect('/contratos');
   } catch (erro) {
-    renderizarFormulario(res, 400, { contrato: contrato, pedido: contrato.pedido, edicao: true, erro: mensagemDeErro(erro) });
+    renderizarFormulario(res, 422, { contrato: contrato, pedido: contrato.pedido, edicao: true, erro: mensagemDeErro(erro) });
   }
 }
 

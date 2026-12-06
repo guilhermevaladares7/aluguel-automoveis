@@ -1,6 +1,7 @@
 const Pedido = require('../models/Pedido');
 const Automovel = require('../models/Automovel');
 const ContratoCredito = require('../models/ContratoCredito');
+const { cancelarPedido } = require('../services/pedidoService');
 const { mensagemDeErro } = require('../utils/erros');
 const { negarAcesso } = require('../middlewares/autenticacao');
 
@@ -105,7 +106,7 @@ async function criar(req, res) {
     req.definirMensagem('sucesso', 'Pedido criado! Ele está em análise.');
     res.redirect('/pedidos/' + pedido._id);
   } catch (erro) {
-    await renderizarFormulario(res, 400, { pedido: pedido, edicao: false, erro: mensagemDeErro(erro) });
+    await renderizarFormulario(res, 422, { pedido: pedido, edicao: false, erro: mensagemDeErro(erro) });
   }
 }
 
@@ -145,7 +146,7 @@ async function atualizar(req, res) {
     req.definirMensagem('sucesso', 'Pedido atualizado com sucesso!');
     res.redirect('/pedidos/' + pedido._id);
   } catch (erro) {
-    await renderizarFormulario(res, 400, { pedido: pedido, edicao: true, erro: mensagemDeErro(erro) });
+    await renderizarFormulario(res, 422, { pedido: pedido, edicao: true, erro: mensagemDeErro(erro) });
   }
 }
 
@@ -156,12 +157,7 @@ async function cancelar(req, res) {
   }
 
   try {
-    pedido.cancelar();
-    await pedido.save();
-    await ContratoCredito.updateOne(
-      { pedido: pedido._id },
-      { situacao: ContratoCredito.SITUACOES.CANCELADO }
-    );
+    await cancelarPedido(pedido);
     req.definirMensagem('sucesso', 'Pedido cancelado.');
   } catch (erro) {
     req.definirMensagem('erro', mensagemDeErro(erro));

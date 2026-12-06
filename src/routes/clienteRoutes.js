@@ -13,7 +13,7 @@ router.post('/', clienteController.criar);
 router.get('/', exigirLogin, exigirAgente, clienteController.listar);
 router.get('/:id', exigirLogin, clienteController.detalhar);
 router.get('/:id/editar', exigirLogin, clienteController.editar);
-router.post('/:id/editar', exigirLogin, clienteController.atualizar);
-router.post('/:id/excluir', exigirLogin, clienteController.excluir);
+router.put('/:id', exigirLogin, clienteController.atualizar);
+router.delete('/:id', exigirLogin, clienteController.excluir);
 
 module.exports = router;

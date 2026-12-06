@@ -60,7 +60,7 @@ async function criar(req, res) {
     req.definirMensagem('sucesso', 'Cadastro de agente realizado com sucesso!');
     res.redirect('/');
   } catch (erro) {
-    renderizarFormulario(res, 400, { agente: dados, edicao: false, erro: mensagemDeErro(erro) });
+    renderizarFormulario(res, 422, { agente: dados, edicao: false, erro: mensagemDeErro(erro) });
   }
 }
 
@@ -113,7 +113,7 @@ async function atualizar(req, res) {
     res.redirect('/agentes/' + agente._id);
   } catch (erro) {
     dados._id = agente._id;
-    renderizarFormulario(res, 400, { agente: dados, edicao: true, erro: mensagemDeErro(erro) });
+    renderizarFormulario(res, 422, { agente: dados, edicao: true, erro: mensagemDeErro(erro) });
   }
 }
 

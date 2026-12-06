@@ -8,7 +8,7 @@
   <% if (usuarioLogado.ehAgente()) { %>
     <div class="acoes">
       <a href="/automoveis/<%= automovel._id %>/editar" class="botao">Editar</a>
-      <form action="/automoveis/<%= automovel._id %>/excluir" method="POST" onsubmit="return confirm('Excluir este automóvel?');">
+      <form action="/automoveis/<%= automovel._id %>?_method=DELETE" method="POST" onsubmit="return confirm('Excluir este automóvel?');">
         <button type="submit" class="botao botao-perigo">Excluir</button>
       </form>
     </div>

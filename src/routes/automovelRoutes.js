@@ -13,7 +13,7 @@ router.get('/novo', exigirAgente, automovelController.novo);
 router.post('/', exigirAgente, automovelController.criar);
 router.get('/:id', automovelController.detalhar);
 router.get('/:id/editar', exigirAgente, automovelController.editar);
-router.post('/:id/editar', exigirAgente, automovelController.atualizar);
-router.post('/:id/excluir', exigirAgente, automovelController.excluir);
+router.put('/:id', exigirAgente, automovelController.atualizar);
+router.delete('/:id', exigirAgente, automovelController.excluir);
 
 module.exports = router;

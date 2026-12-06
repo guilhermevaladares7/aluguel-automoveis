@@ -51,7 +51,7 @@ async function registrar(req, res) {
     req.definirMensagem('sucesso', 'Avaliação registrada. Novo status: ' + pedido.rotuloStatus() + '.');
     res.redirect('/pedidos/' + pedido._id);
   } catch (erro) {
-    res.status(400).render('avaliacoes/form', {
+    res.status(422).render('avaliacoes/form', {
       pedido: pedido,
       parecer: parecer,
       observacao: observacao,

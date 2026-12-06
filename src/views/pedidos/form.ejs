@@ -3,7 +3,7 @@
   let acao = '/pedidos';
   if (edicao) {
     tituloPagina = 'Editar pedido';
-    acao = '/pedidos/' + pedido._id + '/editar';
+    acao = '/pedidos/' + pedido._id + '?_method=PUT';
   }
   const automovelAtual = String(pedido.automovel || '');
 %>

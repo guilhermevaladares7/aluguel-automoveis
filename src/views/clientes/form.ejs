@@ -3,7 +3,7 @@
   let acao = '/clientes';
   if (edicao) {
     tituloPagina = 'Editar meus dados';
-    acao = '/clientes/' + cliente._id + '/editar';
+    acao = '/clientes/' + cliente._id + '?_method=PUT';
   }
   const endereco = cliente.endereco || {};
   const empregos = cliente.empregos || [];
@@ -48,28 +48,7 @@
       </div>
     </fieldset>
 
-    <fieldset>
-      <legend>Endereço</legend>
-      <div class="linha">
-        <label class="largo">Logradouro e número
-          <input type="text" name="logradouro" value="<%= endereco.logradouro || '' %>" required>
-        </label>
-        <label>Bairro
-          <input type="text" name="bairro" value="<%= endereco.bairro || '' %>">
-        </label>
-      </div>
-      <div class="linha">
-        <label>Cidade
-          <input type="text" name="cidade" value="<%= endereco.cidade || '' %>" required>
-        </label>
-        <label>UF
-          <input type="text" name="uf" value="<%= endereco.uf || '' %>" maxlength="2" required>
-        </label>
-        <label>CEP
-          <input type="text" name="cep" value="<%= endereco.cep || '' %>" placeholder="00000-000">
-        </label>
-      </div>
-    </fieldset>
+    <%- include('../partials/endereco', { endereco: endereco }) %>
 
     <fieldset>
       <legend>Vínculos empregatícios <small>(até 3)</small></legend>

@@ -71,7 +71,7 @@ async function criar(req, res) {
     req.definirMensagem('sucesso', 'Cadastro realizado com sucesso!');
     res.redirect('/');
   } catch (erro) {
-    renderizarFormulario(res, 400, { cliente: dados, edicao: false, erro: mensagemDeErro(erro) });
+    renderizarFormulario(res, 422, { cliente: dados, edicao: false, erro: mensagemDeErro(erro) });
   }
 }
 
@@ -129,7 +129,7 @@ async function atualizar(req, res) {
     res.redirect('/clientes/' + cliente._id);
   } catch (erro) {
     dados._id = cliente._id;
-    renderizarFormulario(res, 400, { cliente: dados, edicao: true, erro: mensagemDeErro(erro) });
+    renderizarFormulario(res, 422, { cliente: dados, edicao: true, erro: mensagemDeErro(erro) });
   }
 }
 

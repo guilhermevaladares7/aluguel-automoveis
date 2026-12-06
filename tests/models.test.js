@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const { Cliente, Agente, Automovel, Pedido, ContratoCredito } = require('../src/models');
+const { concederContrato } = require('../src/services/contratoService');
 
 function novoCliente(empregos) {
   return new Cliente({
@@ -129,7 +130,7 @@ test('pedido reprovado não pode ser cancelado', () => {
 test('contrato de crédito só é concedido por banco', async () => {
   const pedido = novoPedido('APROVADO');
   await assert.rejects(
-    ContratoCredito.conceder(pedido, novoAgente('EMPRESA'), { valorFinanciado: 1000, prazoMeses: 10 }),
+    concederContrato(pedido, novoAgente('EMPRESA'), { valorFinanciado: 1000, prazoMeses: 10 }),
     /Apenas agentes do tipo banco/
   );
 });
@@ -137,7 +138,7 @@ test('contrato de crédito só é concedido por banco', async () => {
 test('contrato só para pedido aprovado ou em execução', async () => {
   const pedido = novoPedido('EM_ANALISE');
   await assert.rejects(
-    ContratoCredito.conceder(pedido, novoAgente('BANCO'), { valorFinanciado: 1000, prazoMeses: 10 }),
+    concederContrato(pedido, novoAgente('BANCO'), { valorFinanciado: 1000, prazoMeses: 10 }),
     /pedidos aprovados ou em execução/
   );
 });

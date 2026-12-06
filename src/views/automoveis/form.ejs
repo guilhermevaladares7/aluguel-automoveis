@@ -3,7 +3,7 @@
   let acao = '/automoveis';
   if (edicao) {
     tituloPagina = 'Editar automóvel';
-    acao = '/automoveis/' + automovel._id + '/editar';
+    acao = '/automoveis/' + automovel._id + '?_method=PUT';
   }
   const proprietarioAtual = String(automovel.proprietario || '');
   const grupos = [
