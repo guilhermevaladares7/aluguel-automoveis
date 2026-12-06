@@ -12,7 +12,7 @@ node "Servidor Node.js (Express)" {
   component "Rotas" as Rotas {
     portin "HTTP" as PortaHttp
   }
-  component "Middlewares" as Middlewares
+  component "Middlewares\n(method-override, autenticação,\nmensagens, validarId)" as Middlewares
   component "Sessão\n(express-session)" as Sessao
 
   package "Controllers" as PControllers {
@@ -23,6 +23,11 @@ node "Servidor Node.js (Express)" {
     [pedidoController]
     [avaliacaoController]
     [contratoController]
+  }
+
+  package "Services" as PServices {
+    [pedidoService]
+    [contratoService]
   }
 
   package "Models (Mongoose)" as PModels {
@@ -48,6 +53,8 @@ Paginas --> PortaHttp : requisição HTTP
 Rotas --> Sessao
 Rotas --> Middlewares
 Rotas --> PControllers
+PControllers --> PServices
+PServices --> PModels
 PControllers --> PModels
 PControllers --> Views
 Views ..> Paginas : HTML gerado

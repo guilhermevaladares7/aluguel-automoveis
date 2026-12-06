@@ -115,7 +115,14 @@ class ContratoCredito {
   - dataConcessao: Date
   + pertenceAo(banco: Agente): boolean
   + valorParcela(): Number
-  + {static} conceder(pedido: Pedido, banco: Agente, dados): ContratoCredito
+}
+
+class ContratoService <<service>> {
+  + concederContrato(pedido: Pedido, banco: Agente, dados): ContratoCredito
+}
+
+class PedidoService <<service>> {
+  + cancelarPedido(pedido: Pedido): void
 }
 
 Usuario <|-- Cliente
@@ -133,6 +140,12 @@ AvaliacaoFinanceira "0..*" --> "1" Agente : agente
 ContratoCredito "0..1" --> "1" Pedido : pedido
 ContratoCredito "0..*" --> "1" Agente : banco
 Automovel "0..*" --> "1" Usuario : proprietario
+
+ContratoService ..> Pedido : consulta podeReceberContrato()
+ContratoService ..> Agente : exige ehBanco()
+ContratoService ..> ContratoCredito : cria
+PedidoService ..> Pedido : cancelar()
+PedidoService ..> ContratoCredito : marca CANCELADO
 
 note bottom of ContratoCredito
   O banco precisa ser um Agente com tipo = BANCO

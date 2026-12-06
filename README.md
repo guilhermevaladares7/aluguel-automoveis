@@ -136,7 +136,7 @@ As transições permitidas estão no [diagrama de estados](docs/uml/sprint-3/est
 | Apenas agentes realizam avaliações financeiras. | Rota `/avaliacoes` com `exigirAgente` + verificação em `Pedido.avaliar()` |
 | A avaliação registra o agente que a realizou. | `Pedido.avaliar()` preenche `avaliacao.agente`, `avaliacao.data` e `pedido.agente` |
 | Cliente tem no máximo 3 vínculos de emprego/rendimento. | Validador do campo `empregos` em `models/Cliente.js` |
-| Contrato de crédito só pode ser concedido por agente do tipo banco. | Validador do campo `banco` e `ContratoCredito.conceder()` |
+| Contrato de crédito só pode ser concedido por agente do tipo banco. | Validador do campo `banco` em `models/ContratoCredito.js` e `services/contratoService.concederContrato()` |
 | Automóvel deve ter proprietário identificado (cliente, empresa ou banco). | Campo `proprietario` obrigatório, com validação de existência em `models/Automovel.js` |
 
 **Regras adicionais (decisões técnicas):**
@@ -144,7 +144,7 @@ As transições permitidas estão no [diagrama de estados](docs/uml/sprint-3/est
 - A data de início não pode estar no passado e a de término deve ser posterior à de início.
 - Um automóvel não pode ter dois pedidos **aprovados** ou **em execução** com períodos que se sobrepõem. Isso é verificado ao criar ou editar o pedido e também na aprovação.
 - Só pedidos **em análise** podem ser editados, e só pedidos **em análise** ou **aprovados** podem ser cancelados.
-- Ao cancelar um pedido aprovado que tem contrato de crédito, o contrato passa para a situação **Cancelado**.
+- Ao cancelar um pedido aprovado que tem contrato de crédito, o contrato passa para a situação **Cancelado** (`services/pedidoService.cancelarPedido()`).
 - Não é possível excluir clientes, agentes ou automóveis que tenham pedidos, avaliações, contratos ou automóveis vinculados, o que preserva o histórico.
 
 ---
@@ -163,6 +163,7 @@ As transições permitidas estão no [diagrama de estados](docs/uml/sprint-3/est
 * **Framework:** **Express 5**
 * **Banco de Dados:** **MongoDB**
 * **ODM:** **Mongoose 9** (schemas, validações e *discriminators*)
+* **Formulários:** **method-override** para enviar `PUT` e `DELETE` a partir de formulários HTML
 * **Autenticação:** sessões com **express-session** salvas no MongoDB via **connect-mongo**, e senhas criptografadas com **bcryptjs**
 * **Configuração:** **dotenv** para variáveis de ambiente
 
@@ -178,11 +179,13 @@ As transições permitidas estão no [diagrama de estados](docs/uml/sprint-3/est
 
 O sistema é um **monólito web em MVC (Model-View-Controller)**, com renderização no servidor:
 
-- **Model (`src/models`):** schemas do Mongoose que definem os dados, as validações e as **regras de negócio**. Exemplos: `pedido.avaliar()`, `pedido.cancelar()`, `pedido.confirmarExecucao()` e `ContratoCredito.conceder()`. Os models não sabem nada sobre HTTP nem sobre telas.
-- **View (`src/views`):** templates EJS que recebem dados prontos do controller e geram o HTML. Partes comuns (cabeçalho e rodapé) ficam em `partials`.
-- **Controller (`src/controllers`):** recebe a requisição, lê o formulário (`req.body`), chama os models e decide qual view renderizar ou para onde redirecionar.
+- **Model (`src/models`):** schemas do Mongoose que definem os dados, as validações e as **regras de negócio**. Exemplos: `pedido.avaliar()`, `pedido.cancelar()`, `pedido.confirmarExecucao()` e `cliente.rendaTotal()`. Os models não sabem nada sobre HTTP nem sobre telas.
+- **View (`src/views`):** templates EJS que recebem dados prontos do controller e geram o HTML. Trechos reutilizados (cabeçalho, rodapé, campos de endereço e etiqueta de status) ficam em `partials`.
+- **Controller (`src/controllers`):** recebe a requisição, lê o formulário (`req.body`), chama os models (ou um serviço) e decide a resposta: view, status HTTP (404, 403, **422** em erro de validação) ou redirecionamento (PRG).
 
 Camadas de apoio:
+
+- **Services (`src/services`):** casos de uso que envolvem **vários objetos** e por isso não pertencem a um único model: `concederContrato()` (pedido + banco + contrato) e `cancelarPedido()` (pedido + contrato).
 
 - **Routes (`src/routes`):** ligam cada URL + método HTTP a uma função do controller e aplicam os middlewares de permissão.
 - **Middlewares (`src/middlewares`):** carregam o usuário logado (`carregarUsuario`), exigem login e perfil (`exigirLogin`, `exigirCliente`, `exigirAgente`, `exigirBanco`), validam IDs e passam mensagens de feedback entre requisições.
@@ -204,7 +207,9 @@ POST /avaliacoes/:id
 - **Herança com *discriminators*:** `Cliente` e `Agente` herdam de `Usuario` e ficam na mesma coleção `usuarios`, diferenciados pelo campo `perfil`. Assim, o login é único e a herança do diagrama de classes é mapeada diretamente.
 - **Subdocumentos embutidos:** `Endereco`, `Emprego` e `AvaliacaoFinanceira` ficam dentro do documento pai (composição na UML), porque não existem sozinhos e são sempre lidos junto com ele.
 - **Referências:** `Pedido`, `Automovel` e `ContratoCredito` ficam em coleções próprias e se ligam por `ObjectId`, usando `populate()` quando é preciso mostrar os dados relacionados.
-- **Regras no Model ("fat model"):** concentrar as regras nos models deixa os controllers simples e permite testar as regras sem servidor HTTP.
+- **Fat Model, Skinny Controller + camada de serviço:** regras de um único objeto ficam no model; regras que envolvem vários objetos ficam em `services/`. Os controllers só tratam HTTP, e as regras podem ser testadas sem servidor.
+- **Mongoose como repositório:** o model do Mongoose concentra domínio e persistência (`find`, `save`). Não criamos uma camada `repository` separada porque o Mongoose já isola o acesso ao MongoDB, e uma camada a mais só repassaria chamadas neste protótipo.
+- **Convenção REST nas rotas:** `GET /recurso`, `GET /recurso/novo`, `POST /recurso`, `GET /recurso/:id`, `GET /recurso/:id/editar`, `PUT /recurso/:id` e `DELETE /recurso/:id`. Os formulários enviam `PUT` e `DELETE` com `?_method=` (method-override). Ações de domínio que não são CRUD usam `POST` com verbo na URL: `/pedidos/:id/cancelar` e `/pedidos/:id/confirmar`.
 - **Trade-off:** sem API REST nem front-end separado. Para um protótipo acadêmico isso reduz bastante a complexidade, mas a interface depende de recarregar a página.
 
 ### Modelos UML
@@ -368,6 +373,7 @@ O projeto não foi publicado. Para colocá-lo em produção, por exemplo no Rend
     │   ├── ContratoCredito.js   #    Contrato de crédito concedido por banco
     │   └── index.js             #    Registra e exporta todos os models
     ├── controllers/             # 🎮 CONTROLLER: recebe a requisição e chama models/views
+    ├── services/                # 🧩 Casos de uso com vários objetos (conceder contrato, cancelar pedido)
     ├── routes/                  # 🛣️ URL + método HTTP → controller (com permissões)
     ├── middlewares/             # 🛡️ Autenticação, perfis, mensagens e validação de ID
     ├── views/                   # 🖼️ VIEW: templates EJS por recurso + partials
@@ -395,20 +401,20 @@ O projeto não foi publicado. Para colocá-lo em produção, por exemplo no Rend
 | GET/POST | `/clientes/novo`, `/clientes` | Público | Cadastro de cliente |
 | GET | `/clientes` | Agente | Lista de clientes |
 | GET | `/clientes/:id` | Agente ou o próprio cliente | Detalhes |
-| GET/POST | `/clientes/:id/editar` | Próprio cliente | Edição |
-| POST | `/clientes/:id/excluir` | Próprio cliente | Exclusão |
+| GET · PUT | `/clientes/:id/editar` · `/clientes/:id` | Próprio cliente | Edição |
+| DELETE | `/clientes/:id` | Próprio cliente | Exclusão |
 | GET/POST | `/agentes/novo`, `/agentes` | Público | Cadastro de agente |
 | GET | `/agentes`, `/agentes/:id` | Agente | Lista e detalhes |
-| GET/POST | `/agentes/:id/editar` · POST `/agentes/:id/excluir` | Próprio agente | Edição e exclusão |
+| GET · PUT · DELETE | `/agentes/:id/editar` · `/agentes/:id` | Próprio agente | Edição e exclusão |
 | GET | `/automoveis`, `/automoveis/:id` | Logado | Lista e detalhes |
-| GET/POST | `/automoveis/novo` · `/automoveis/:id/editar` · POST `/automoveis/:id/excluir` | Agente | Cadastro, edição e exclusão |
+| GET · POST · PUT · DELETE | `/automoveis/novo` · `/automoveis` · `/automoveis/:id/editar` · `/automoveis/:id` | Agente | Cadastro, edição e exclusão |
 | GET | `/pedidos?status=` | Cliente (os seus) ou Agente (todos) | Histórico com filtro |
-| GET/POST | `/pedidos/novo` · `/pedidos/:id/editar` | Cliente | Criação e edição |
+| GET · POST · PUT | `/pedidos/novo` · `/pedidos` · `/pedidos/:id/editar` · `/pedidos/:id` | Cliente | Criação e edição |
 | POST | `/pedidos/:id/cancelar` · `/pedidos/:id/confirmar` | Cliente dono | Cancelar e confirmar execução |
 | GET | `/avaliacoes` | Agente | Pedidos pendentes |
 | GET/POST | `/avaliacoes/:id` | Agente | Registrar avaliação financeira |
 | GET | `/contratos` | Banco | Contratos concedidos |
-| GET/POST | `/contratos/novo/:pedidoId` · `/contratos/:id/editar` · POST `/contratos/:id/excluir` | Banco | Conceder, editar e excluir |
+| GET · POST · PUT · DELETE | `/contratos/novo/:pedidoId` · `/contratos/:id/editar` · `/contratos/:id` | Banco | Conceder, editar e excluir |
 
 ### 💻 Exemplo de saída no terminal
 

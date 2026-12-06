@@ -16,6 +16,7 @@ package "src" {
     class autenticacao
     class mensagens
     class validarId
+    class "method-override" as mo
   }
   package "controllers" as controllers {
     class authController
@@ -25,6 +26,10 @@ package "src" {
     class pedidoController
     class avaliacaoController
     class contratoController
+  }
+  package "services" as services {
+    class pedidoService
+    class contratoService
   }
   package "models" as models {
     class Usuario
@@ -67,6 +72,8 @@ hide circle
 
 routes ..> middlewares : aplica
 routes ..> controllers : encaminha
+controllers ..> services : casos de uso com vários objetos
+services ..> models : usa
 controllers ..> models : usa
 controllers ..> views : renderiza
 controllers ..> utils : usa
