@@ -97,9 +97,17 @@ class Pedido {
   + podeReceberContrato(): boolean
   + validarReserva(): void
   + verificarDisponibilidade(): void
-  + cancelar(): void
+  + cancelar(usuario: Usuario): void
   + avaliar(agente: Agente, parecer: Parecer, observacao: String): void
-  + confirmarExecucao(): void
+  + confirmarExecucao(usuario: Usuario): void
+  + registrarEvento(descricao: String, usuario: Usuario): void
+  + {static} contarPorStatus(filtro): Map<StatusPedido, Number>
+}
+
+class EventoPedido {
+  - status: StatusPedido
+  - descricao: String
+  - data: Date
 }
 
 class AvaliacaoFinanceira {
@@ -115,6 +123,7 @@ class ContratoCredito {
   - dataConcessao: Date
   + pertenceAo(banco: Agente): boolean
   + valorParcela(): Number
+  + {static} resumoDoBanco(bancoId): Resumo
 }
 
 class ContratoService <<service>> {
@@ -122,7 +131,7 @@ class ContratoService <<service>> {
 }
 
 class PedidoService <<service>> {
-  + cancelarPedido(pedido: Pedido): void
+  + cancelarPedido(pedido: Pedido, usuario: Usuario): void
 }
 
 Usuario <|-- Cliente
@@ -136,6 +145,8 @@ Pedido "0..*" --> "1" Cliente : cliente
 Pedido "0..*" --> "1" Automovel : automovel
 Pedido "0..*" --> "0..1" Agente : agente responsável
 Pedido *-- "0..1" AvaliacaoFinanceira : avaliacao
+Pedido *-- "1..*" EventoPedido : historico
+EventoPedido "0..*" --> "1" Usuario : usuario
 AvaliacaoFinanceira "0..*" --> "1" Agente : agente
 ContratoCredito "0..1" --> "1" Pedido : pedido
 ContratoCredito "0..*" --> "1" Agente : banco

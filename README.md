@@ -119,10 +119,12 @@ As transições permitidas estão no [diagrama de estados](docs/uml/sprint-3/est
 - 👤 **CRUD de clientes:** dados pessoais, endereço e até 3 vínculos empregatícios com rendimentos.
 - 🏢 **CRUD de agentes:** empresas e bancos com CNPJ, endereço e tipo.
 - 🚙 **CRUD de automóveis:** matrícula, placa, marca, modelo, ano e proprietário (cliente, empresa ou banco).
-- 📋 **Pedidos de aluguel:** criação, consulta, edição, cancelamento, histórico com filtro por status e confirmação de execução.
+- 📋 **Pedidos de aluguel:** criação, consulta, edição, cancelamento, filtro por status e confirmação de execução.
+- 🕒 **Histórico do pedido:** linha do tempo com cada mudança de status, a data e quem fez (cliente, empresa ou banco).
 - 💰 **Avaliação financeira:** lista de pendentes com a renda do cliente; parecer, justificativa, data e agente responsável.
 - 🏦 **Contratos de crédito:** concedidos por bancos a pedidos aprovados, com valor financiado, prazo, parcela e situação.
-- 📊 **Painel inicial:** resumo dos pedidos de acordo com o perfil.
+- 📊 **Painel inicial:** totais de pedidos por status com barra de distribuição (agregação `$group` do MongoDB). Para bancos, mostra também os contratos ativos e o total financiado.
+- 🚙 **Vitrine de automóveis:** cards com dados do veículo, proprietário e atalho para solicitar o aluguel.
 
 ---
 
@@ -444,7 +446,7 @@ npm test
 
 *Ferramenta utilizada: `node:test`, nativo do Node.js, sem dependências extras.*
 
-Os testes em `tests/models.test.js` validam os models **sem precisar do MongoDB**: limite de 3 vínculos, normalização de CPF e placa, tipo do agente, período do pedido, transições de status (avaliar, cancelar, confirmar execução), "pedido cancelado não pode ser aprovado nem executado", "apenas agentes avaliam" e "apenas bancos concedem crédito".
+Os 16 testes em `tests/models.test.js` validam os models e serviços **sem precisar do MongoDB**: limite de 3 vínculos, normalização de CPF e placa, tipo do agente, período do pedido, transições de status (avaliar, cancelar, confirmar execução), "pedido cancelado não pode ser aprovado nem executado", "apenas agentes avaliam", "apenas bancos concedem crédito" e o registro do histórico de status.
 
 ### Testes manuais
 
@@ -461,7 +463,7 @@ O roteiro da seção [Demonstração](#-demonstração), executado com os dados 
 | CRUD de clientes (até 3 vínculos de emprego/rendimento) | ✅ Implementado |
 | CRUD de automóveis com proprietário (cliente, empresa ou banco) | ✅ Implementado |
 | CRUD de agentes (empresa ou banco) | ✅ Implementado |
-| Pedidos: criar, consultar, editar, cancelar e histórico/status | ✅ Implementado |
+| Pedidos: criar, consultar, editar, cancelar e histórico/status | ✅ Implementado (histórico completo em linha do tempo) |
 | Avaliação financeira por agentes com atualização de status | ✅ Implementado |
 | Contrato de crédito associado a pedido e concedido por banco | ✅ Implementado |
 | Modelos UML por sprint e README conforme o template | ✅ Implementado |
