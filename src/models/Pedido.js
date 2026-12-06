@@ -47,6 +47,13 @@ const avaliacaoSchema = new mongoose.Schema({
   observacao: { type: String, required: [true, 'Informe a observação ou justificativa'], trim: true }
 }, { _id: false });
 
+const eventoSchema = new mongoose.Schema({
+  status: { type: String, enum: Object.values(STATUS), required: true },
+  descricao: { type: String, required: true },
+  usuario: { type: mongoose.Schema.Types.ObjectId, ref: 'Usuario', required: true },
+  data: { type: Date, required: true }
+}, { _id: false });
+
 const pedidoSchema = new mongoose.Schema({
   cliente: { type: mongoose.Schema.Types.ObjectId, ref: 'Usuario', required: [true, 'O pedido precisa de um cliente'] },
   automovel: {
@@ -79,8 +86,24 @@ const pedidoSchema = new mongoose.Schema({
     default: STATUS.EM_ANALISE
   },
   agente: { type: mongoose.Schema.Types.ObjectId, ref: 'Usuario', default: null },
-  avaliacao: { type: avaliacaoSchema, default: null }
+  avaliacao: { type: avaliacaoSchema, default: null },
+  historico: { type: [eventoSchema], default: [] }
 }, { collection: 'pedidos' });
+
+pedidoSchema.pre('validate', async function () {
+  if (this.isNew && this.historico.length === 0) {
+    this.registrarEvento('Pedido criado pelo cliente', this.cliente);
+  }
+});
+
+pedidoSchema.methods.registrarEvento = function (descricao, usuario) {
+  this.historico.push({
+    status: this.status,
+    descricao: descricao,
+    usuario: idDe(usuario),
+    data: new Date()
+  });
+};
 
 pedidoSchema.methods.pertenceAo = function (usuario) {
   return idDe(this.cliente).equals(usuario._id);
@@ -138,11 +161,12 @@ pedidoSchema.methods.verificarDisponibilidade = async function () {
   }
 };
 
-pedidoSchema.methods.cancelar = function () {
+pedidoSchema.methods.cancelar = function (usuario) {
   if (!this.podeSerCancelado()) {
     throw new RegraNegocioError('Somente pedidos em análise ou aprovados podem ser cancelados');
   }
   this.status = STATUS.CANCELADO;
+  this.registrarEvento('Pedido cancelado pelo cliente', usuario);
 };
 
 pedidoSchema.methods.avaliar = async function (agente, parecer, observacao) {
@@ -176,9 +200,10 @@ pedidoSchema.methods.avaliar = async function (agente, parecer, observacao) {
     parecer: parecer,
     observacao: observacao
   };
+  this.registrarEvento('Avaliação financeira: ' + observacao, agente);
 };
 
-pedidoSchema.methods.confirmarExecucao = function () {
+pedidoSchema.methods.confirmarExecucao = function (usuario) {
   if (this.status === STATUS.CANCELADO) {
     throw new RegraNegocioError('Um pedido cancelado não pode ser colocado em execução');
   }
@@ -186,6 +211,23 @@ pedidoSchema.methods.confirmarExecucao = function () {
     throw new RegraNegocioError('Somente pedidos aprovados podem ser colocados em execução');
   }
   this.status = STATUS.CONTRATO_EM_EXECUCAO;
+  this.registrarEvento('Execução do contrato confirmada pelo cliente', usuario);
+};
+
+pedidoSchema.statics.contarPorStatus = async function (filtro) {
+  const grupos = await this.aggregate([
+    { $match: filtro },
+    { $group: { _id: '$status', total: { $sum: 1 } } }
+  ]);
+
+  const contagem = {};
+  for (const status of Object.values(STATUS)) {
+    contagem[status] = 0;
+  }
+  for (const grupo of grupos) {
+    contagem[grupo._id] = grupo.total;
+  }
+  return contagem;
 };
 
 const Pedido = mongoose.model('Pedido', pedidoSchema);

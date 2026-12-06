@@ -61,6 +61,28 @@
 </section>
 
 <section class="cartao">
+  <h2>Histórico do pedido</h2>
+  <% if (pedido.historico.length === 0) { %>
+    <p class="vazio">Nenhum evento registrado.</p>
+  <% } else { %>
+    <ol class="linha-tempo">
+      <% for (const evento of pedido.historico) { %>
+        <li class="evento-<%= evento.status %>">
+          <div class="evento-topo">
+            <span class="etiqueta status-<%= evento.status %>"><%= rotulosStatus[evento.status] %></span>
+            <time><%= formatarDataHora(evento.data) %></time>
+          </div>
+          <p><%= evento.descricao %></p>
+          <% if (evento.usuario) { %>
+            <small><%= evento.usuario.nome %> (<%= rotuloProprietario(evento.usuario) %>)</small>
+          <% } %>
+        </li>
+      <% } %>
+    </ol>
+  <% } %>
+</section>
+
+<section class="cartao">
   <h2>Avaliação financeira</h2>
   <% if (pedido.avaliacao) { %>
     <dl class="detalhes">

@@ -478,3 +478,184 @@ textarea:focus {
     overflow-x: auto;
   }
 }
+
+.legenda {
+  margin: 8px 0 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.85rem;
+}
+
+.grade-status {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.cartao-status {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  border: 1px solid var(--cor-borda);
+  border-top: 4px solid var(--cor-borda);
+  border-radius: var(--raio);
+  text-decoration: none;
+  color: var(--cor-texto);
+  background: #fbfcfd;
+}
+
+.cartao-status:hover {
+  background: #f1f5f9;
+}
+
+.cartao-status .numero {
+  font-size: 1.8rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.borda-EM_ANALISE { border-top-color: #e0a100; }
+.borda-APROVADO { border-top-color: var(--cor-sucesso); }
+.borda-REPROVADO { border-top-color: var(--cor-erro); }
+.borda-CANCELADO { border-top-color: #9aa5b1; }
+.borda-CONTRATO_EM_EXECUCAO { border-top-color: var(--cor-primaria); }
+
+.barra-status {
+  display: flex;
+  height: 12px;
+  margin-top: 18px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #eef2f7;
+}
+
+.fundo-EM_ANALISE { background: #e0a100; }
+.fundo-APROVADO { background: var(--cor-sucesso); }
+.fundo-REPROVADO { background: var(--cor-erro); }
+.fundo-CANCELADO { background: #9aa5b1; }
+.fundo-CONTRATO_EM_EXECUCAO { background: var(--cor-primaria); }
+
+.grade-carros {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 18px;
+}
+
+.carro {
+  background: var(--cor-cartao);
+  border: 1px solid var(--cor-borda);
+  border-radius: var(--raio);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.carro-imagem {
+  background: linear-gradient(135deg, #e3eefa, #f4f6f9);
+  color: var(--cor-primaria);
+  padding: 18px 28px 10px;
+}
+
+.carro-imagem svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.carro-corpo {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+}
+
+.carro-corpo h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.carro-dados,
+.carro-dono {
+  margin: 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.9rem;
+}
+
+.carro-corpo .acoes {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.placa {
+  font-family: ui-monospace, Consolas, monospace;
+  background: #fff;
+  border: 1px solid var(--cor-borda);
+  border-radius: 4px;
+  padding: 0 6px;
+  color: var(--cor-texto);
+}
+
+.linha-tempo {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 22px;
+  position: relative;
+}
+
+.linha-tempo::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  background: var(--cor-borda);
+}
+
+.linha-tempo li {
+  position: relative;
+  padding: 0 0 18px 12px;
+}
+
+.linha-tempo li:last-child {
+  padding-bottom: 0;
+}
+
+.linha-tempo li::before {
+  content: "";
+  position: absolute;
+  left: -21px;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 2px var(--cor-borda);
+  background: #9aa5b1;
+}
+
+.linha-tempo li.evento-EM_ANALISE::before { background: #e0a100; }
+.linha-tempo li.evento-APROVADO::before { background: var(--cor-sucesso); }
+.linha-tempo li.evento-REPROVADO::before { background: var(--cor-erro); }
+.linha-tempo li.evento-CONTRATO_EM_EXECUCAO::before { background: var(--cor-primaria); }
+
+.evento-topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.evento-topo time {
+  color: var(--cor-texto-suave);
+  font-size: 0.85rem;
+}
+
+.linha-tempo p {
+  margin: 4px 0 2px;
+}
+
+.linha-tempo small {
+  color: var(--cor-texto-suave);
+}

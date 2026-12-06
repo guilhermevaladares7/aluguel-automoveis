@@ -1,7 +1,10 @@
 <%- include('../partials/cabecalho', { titulo: 'Automóveis' }) %>
 
 <div class="cabecalho-pagina">
-  <h1>Automóveis</h1>
+  <div>
+    <h1>Automóveis</h1>
+    <p class="subtitulo"><%= automoveis.length %> veículo(s) cadastrado(s)</p>
+  </div>
   <% if (usuarioLogado.ehAgente()) { %>
     <a href="/automoveis/novo" class="botao">Novo automóvel</a>
   <% } %>
@@ -10,35 +13,40 @@
 <% if (automoveis.length === 0) { %>
   <p class="vazio">Nenhum automóvel cadastrado.</p>
 <% } else { %>
-  <table class="tabela">
-    <thead>
-      <tr>
-        <th>Marca / Modelo</th>
-        <th>Ano</th>
-        <th>Placa</th>
-        <th>Matrícula</th>
-        <th>Proprietário</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      <% for (const automovel of automoveis) { %>
-        <tr>
-          <td><%= automovel.marca %> <%= automovel.modelo %></td>
-          <td><%= automovel.ano %></td>
-          <td><%= automovel.placa %></td>
-          <td><%= automovel.matricula %></td>
-          <td>
+  <div class="grade-carros">
+    <% for (const automovel of automoveis) { %>
+      <article class="carro">
+        <div class="carro-imagem">
+          <svg viewBox="0 0 120 52" aria-hidden="true">
+            <path d="M10 34 L22 18 Q26 12 34 12 L78 12 Q86 12 92 18 L106 32 Q114 33 114 40 L114 42 L6 42 L6 38 Q6 34 10 34 Z" fill="currentColor"/>
+            <path d="M30 17 L24 30 L56 30 L56 17 Z M62 17 L62 30 L94 30 L84 17 Z" fill="#ffffff" opacity="0.75"/>
+            <circle cx="30" cy="42" r="8" fill="#1f2933"/>
+            <circle cx="30" cy="42" r="3.5" fill="#d9dee5"/>
+            <circle cx="92" cy="42" r="8" fill="#1f2933"/>
+            <circle cx="92" cy="42" r="3.5" fill="#d9dee5"/>
+          </svg>
+        </div>
+        <div class="carro-corpo">
+          <h2><%= automovel.marca %> <%= automovel.modelo %></h2>
+          <p class="carro-dados"><%= automovel.ano %> &middot; <span class="placa"><%= automovel.placa %></span> &middot; <%= automovel.matricula %></p>
+          <p class="carro-dono">
             <% if (automovel.proprietario) { %>
               <%= automovel.proprietario.nome %>
             <% } %>
             <span class="etiqueta etiqueta-neutra"><%= rotuloProprietario(automovel.proprietario) %></span>
-          </td>
-          <td><a href="/automoveis/<%= automovel._id %>">Detalhes</a></td>
-        </tr>
-      <% } %>
-    </tbody>
-  </table>
+          </p>
+          <div class="acoes">
+            <a href="/automoveis/<%= automovel._id %>" class="botao botao-secundario botao-pequeno">Detalhes</a>
+            <% if (usuarioLogado.ehCliente()) { %>
+              <a href="/pedidos/novo?automovel=<%= automovel._id %>" class="botao botao-pequeno">Solicitar aluguel</a>
+            <% } else { %>
+              <a href="/automoveis/<%= automovel._id %>/editar" class="botao botao-pequeno">Editar</a>
+            <% } %>
+          </div>
+        </div>
+      </article>
+    <% } %>
+  </div>
 <% } %>
 
 <%- include('../partials/rodape') %>

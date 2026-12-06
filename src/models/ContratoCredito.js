@@ -68,6 +68,25 @@ contratoSchema.methods.valorParcela = function () {
   return this.valorFinanciado / this.prazoMeses;
 };
 
+contratoSchema.statics.resumoDoBanco = async function (bancoId) {
+  const resultado = await this.aggregate([
+    { $match: { banco: bancoId } },
+    {
+      $group: {
+        _id: null,
+        quantidade: { $sum: 1 },
+        ativos: { $sum: { $cond: [{ $eq: ['$situacao', SITUACOES.ATIVO] }, 1, 0] } },
+        valorTotal: { $sum: '$valorFinanciado' }
+      }
+    }
+  ]);
+
+  if (resultado.length === 0) {
+    return { quantidade: 0, ativos: 0, valorTotal: 0 };
+  }
+  return resultado[0];
+};
+
 const ContratoCredito = mongoose.model('ContratoCredito', contratoSchema);
 
 module.exports = ContratoCredito;

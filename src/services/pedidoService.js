@@ -1,7 +1,7 @@
 const ContratoCredito = require('../models/ContratoCredito');
 
-async function cancelarPedido(pedido) {
-  pedido.cancelar();
+async function cancelarPedido(pedido, usuario) {
+  pedido.cancelar(usuario);
   await pedido.save();
 
   await ContratoCredito.updateOne(

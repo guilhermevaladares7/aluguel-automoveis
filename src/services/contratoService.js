@@ -21,6 +21,10 @@ async function concederContrato(pedido, banco, dados) {
     prazoMeses: dados.prazoMeses
   });
   await contrato.save();
+
+  pedido.registrarEvento('Contrato de crédito concedido: ' + contrato.prazoMeses + ' meses', banco);
+  await pedido.save();
+
   return contrato;
 }
 

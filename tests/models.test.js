@@ -107,24 +107,24 @@ test('apenas agentes podem avaliar', async () => {
 
 test('pedido cancelado não pode ser aprovado nem executado', async () => {
   const pedido = novoPedido('EM_ANALISE');
-  pedido.cancelar();
+  pedido.cancelar(novoCliente([]));
   assert.strictEqual(pedido.status, 'CANCELADO');
   await assert.rejects(pedido.avaliar(novoAgente('BANCO'), 'APROVADO', 'ok'), /cancelado não pode ser avaliado/);
-  assert.throws(() => pedido.confirmarExecucao(), /cancelado não pode ser colocado em execução/);
+  assert.throws(() => pedido.confirmarExecucao(novoCliente([])), /cancelado não pode ser colocado em execução/);
 });
 
 test('só pedidos aprovados vão para execução', () => {
   const emAnalise = novoPedido('EM_ANALISE');
-  assert.throws(() => emAnalise.confirmarExecucao(), /Somente pedidos aprovados/);
+  assert.throws(() => emAnalise.confirmarExecucao(novoCliente([])), /Somente pedidos aprovados/);
 
   const aprovado = novoPedido('APROVADO');
-  aprovado.confirmarExecucao();
+  aprovado.confirmarExecucao(novoCliente([]));
   assert.strictEqual(aprovado.status, 'CONTRATO_EM_EXECUCAO');
 });
 
 test('pedido reprovado não pode ser cancelado', () => {
   const pedido = novoPedido('REPROVADO');
-  assert.throws(() => pedido.cancelar(), /em análise ou aprovados/);
+  assert.throws(() => pedido.cancelar(novoCliente([])), /em análise ou aprovados/);
 });
 
 test('contrato de crédito só é concedido por banco', async () => {
@@ -146,4 +146,19 @@ test('contrato só para pedido aprovado ou em execução', async () => {
 test('parcela do contrato é o valor dividido pelo prazo', () => {
   const contrato = new ContratoCredito({ valorFinanciado: 1200, prazoMeses: 12 });
   assert.strictEqual(contrato.valorParcela(), 100);
+});
+
+test('cada mudança de status entra no histórico com quem fez e quando', async () => {
+  const cliente = novoCliente([]);
+  const agente = novoAgente('EMPRESA');
+  const pedido = novoPedido('EM_ANALISE');
+  pedido.cliente = cliente._id;
+  await pedido.validate(['dataFim']);
+  await pedido.avaliar(agente, 'REPROVADO', 'Renda insuficiente');
+  assert.strictEqual(pedido.historico.length, 2);
+  assert.strictEqual(pedido.historico[0].status, 'EM_ANALISE');
+  assert.ok(pedido.historico[0].usuario.equals(cliente._id));
+  assert.strictEqual(pedido.historico[1].status, 'REPROVADO');
+  assert.ok(pedido.historico[1].usuario.equals(agente._id));
+  assert.ok(pedido.historico[1].data instanceof Date);
 });

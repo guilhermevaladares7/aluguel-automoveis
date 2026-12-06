@@ -71,7 +71,8 @@ async function detalhar(req, res) {
   const pedido = await Pedido.findById(req.params.id)
     .populate('cliente')
     .populate('automovel')
-    .populate('agente');
+    .populate('agente')
+    .populate('historico.usuario');
 
   if (!pedido) {
     return naoEncontrado(res);
@@ -83,7 +84,7 @@ async function detalhar(req, res) {
 
   const contrato = await ContratoCredito.findOne({ pedido: pedido._id }).populate('banco');
 
-  res.render('pedidos/show', { pedido: pedido, contrato: contrato });
+  res.render('pedidos/show', { pedido: pedido, contrato: contrato, rotulosStatus: Pedido.ROTULOS_STATUS });
 }
 
 async function novo(req, res) {
@@ -138,6 +139,7 @@ async function atualizar(req, res) {
   pedido.automovel = req.body.automovel || null;
   pedido.dataInicio = converterData(req.body.dataInicio);
   pedido.dataFim = converterData(req.body.dataFim);
+  pedido.registrarEvento('Pedido editado pelo cliente', req.usuario);
 
   try {
     await pedido.validarReserva();
@@ -157,7 +159,7 @@ async function cancelar(req, res) {
   }
 
   try {
-    await cancelarPedido(pedido);
+    await cancelarPedido(pedido, req.usuario);
     req.definirMensagem('sucesso', 'Pedido cancelado.');
   } catch (erro) {
     req.definirMensagem('erro', mensagemDeErro(erro));
@@ -173,7 +175,7 @@ async function confirmarExecucao(req, res) {
   }
 
   try {
-    pedido.confirmarExecucao();
+    pedido.confirmarExecucao(req.usuario);
     await pedido.save();
     req.definirMensagem('sucesso', 'Contrato confirmado! O pedido está em execução.');
   } catch (erro) {

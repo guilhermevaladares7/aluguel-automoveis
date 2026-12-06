@@ -24,6 +24,16 @@ function nomeDoCampo(campo) {
   return campo;
 }
 
+const DUPLICADOS = {
+  email: 'esse e-mail',
+  cpf: 'esse CPF',
+  rg: 'esse RG',
+  cnpj: 'esse CNPJ',
+  placa: 'essa placa',
+  matricula: 'essa matrícula',
+  pedido: 'esse pedido'
+};
+
 class RegraNegocioError extends Error {
   constructor(mensagem) {
     super(mensagem);
@@ -47,7 +57,11 @@ function mensagemDeErro(erro) {
 
   if (erro.code === 11000) {
     const campo = Object.keys(erro.keyPattern || {})[0];
-    return 'Já existe um cadastro com esse ' + nomeDoCampo(campo);
+    let frase = DUPLICADOS[campo];
+    if (!frase) {
+      frase = 'esse valor de ' + nomeDoCampo(campo);
+    }
+    return 'Já existe um cadastro com ' + frase;
   }
 
   return erro.message;

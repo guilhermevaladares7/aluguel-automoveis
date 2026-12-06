@@ -1,5 +1,8 @@
 const Usuario = require('../models/Usuario');
 const Pedido = require('../models/Pedido');
+const Automovel = require('../models/Automovel');
+const Cliente = require('../models/Cliente');
+const ContratoCredito = require('../models/ContratoCredito');
 
 function mostrarLogin(req, res) {
   if (req.usuario) {
@@ -42,13 +45,17 @@ async function inicio(req, res) {
   const resumo = {};
 
   if (req.usuario.ehCliente()) {
-    resumo.emAnalise = await Pedido.countDocuments({ cliente: req.usuario._id, status: Pedido.STATUS.EM_ANALISE });
-    resumo.aprovados = await Pedido.countDocuments({ cliente: req.usuario._id, status: Pedido.STATUS.APROVADO });
+    resumo.pedidos = await Pedido.contarPorStatus({ cliente: req.usuario._id });
   } else {
-    resumo.pendentes = await Pedido.countDocuments({ status: Pedido.STATUS.EM_ANALISE });
+    resumo.pedidos = await Pedido.contarPorStatus({});
+    resumo.automoveis = await Automovel.countDocuments();
+    resumo.clientes = await Cliente.countDocuments();
+    if (req.usuario.ehBanco()) {
+      resumo.contratos = await ContratoCredito.resumoDoBanco(req.usuario._id);
+    }
   }
 
-  res.render('inicio', { resumo: resumo });
+  res.render('inicio', { resumo: resumo, rotulosStatus: Pedido.ROTULOS_STATUS });
 }
 
 module.exports = { mostrarLogin, login, logout, inicio };

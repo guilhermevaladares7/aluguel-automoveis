@@ -1,63 +1,88 @@
 <%- include('partials/cabecalho', { titulo: 'Início' }) %>
+<%
+  const statusDoPainel = ['EM_ANALISE', 'APROVADO', 'CONTRATO_EM_EXECUCAO', 'REPROVADO', 'CANCELADO'];
+  let totalPedidos = 0;
+  for (const status of statusDoPainel) {
+    totalPedidos = totalPedidos + resumo.pedidos[status];
+  }
+%>
 
-<h1>Olá, <%= usuarioLogado.nome %></h1>
+<div class="cabecalho-pagina">
+  <div>
+    <h1>Olá, <%= usuarioLogado.nome %></h1>
+    <% if (usuarioLogado.ehCliente()) { %>
+      <p class="subtitulo">Você está acessando como <strong>cliente</strong>.</p>
+    <% } else { %>
+      <p class="subtitulo">Você está acessando como <strong>agente (<%= rotuloTipoAgente(usuarioLogado.tipo) %>)</strong>.</p>
+    <% } %>
+  </div>
+  <% if (usuarioLogado.ehCliente()) { %>
+    <a href="/pedidos/novo" class="botao">Novo pedido</a>
+  <% } else { %>
+    <a href="/avaliacoes" class="botao">Avaliar pendentes (<%= resumo.pedidos.EM_ANALISE %>)</a>
+  <% } %>
+</div>
 
-<% if (usuarioLogado.ehCliente()) { %>
-  <p class="subtitulo">Você está acessando como <strong>cliente</strong>.</p>
+<section class="cartao">
+  <h2><% if (usuarioLogado.ehCliente()) { %>Meus pedidos<% } else { %>Pedidos no sistema<% } %> por status</h2>
+  <div class="grade-status">
+    <% for (const status of statusDoPainel) { %>
+      <a href="/pedidos?status=<%= status %>" class="cartao-status borda-<%= status %>">
+        <span class="numero"><%= resumo.pedidos[status] %></span>
+        <span><%= rotulosStatus[status] %></span>
+      </a>
+    <% } %>
+  </div>
+  <% if (totalPedidos > 0) { %>
+    <div class="barra-status" aria-label="Distribuição dos pedidos por status">
+      <% for (const status of statusDoPainel) { %>
+        <% if (resumo.pedidos[status] > 0) { %>
+          <span class="fundo-<%= status %>" style="width: <%= (resumo.pedidos[status] / totalPedidos * 100).toFixed(1) %>%" title="<%= rotulosStatus[status] %>: <%= resumo.pedidos[status] %>"></span>
+        <% } %>
+      <% } %>
+    </div>
+    <p class="legenda"><%= totalPedidos %> pedido(s) no total</p>
+  <% } %>
+</section>
+
+<% if (usuarioLogado.ehAgente()) { %>
   <div class="grade-atalhos">
-    <a href="/pedidos?status=EM_ANALISE" class="atalho">
-      <span class="numero"><%= resumo.emAnalise %></span>
-      <strong>Pedidos em análise</strong>
-      <span>Aguardando avaliação de um agente</span>
+    <a href="/automoveis" class="atalho">
+      <span class="numero"><%= resumo.automoveis %></span>
+      <strong>Automóveis</strong>
+      <span>Cadastre e mantenha a frota</span>
     </a>
-    <a href="/pedidos?status=APROVADO" class="atalho">
-      <span class="numero"><%= resumo.aprovados %></span>
-      <strong>Pedidos aprovados</strong>
-      <span>Prontos para confirmar a execução do contrato</span>
+    <a href="/clientes" class="atalho">
+      <span class="numero"><%= resumo.clientes %></span>
+      <strong>Clientes</strong>
+      <span>Dados e rendimentos para a análise</span>
     </a>
-    <a href="/pedidos/novo" class="atalho">
-      <strong>Novo pedido</strong>
-      <span>Solicite o aluguel de um automóvel</span>
+    <% if (usuarioLogado.ehBanco()) { %>
+      <a href="/contratos" class="atalho">
+        <span class="numero"><%= resumo.contratos.ativos %> de <%= resumo.contratos.quantidade %></span>
+        <strong>Contratos ativos</strong>
+        <span>Total financiado: <%= formatarMoeda(resumo.contratos.valorTotal) %></span>
+      </a>
+    <% } %>
+    <a href="/agentes" class="atalho">
+      <strong>Agentes</strong>
+      <span>Empresas e bancos cadastrados</span>
     </a>
+  </div>
+<% } else { %>
+  <div class="grade-atalhos">
     <a href="/automoveis" class="atalho">
       <strong>Automóveis</strong>
-      <span>Veja os automóveis disponíveis para aluguel</span>
+      <span>Escolha um carro e solicite o aluguel</span>
+    </a>
+    <a href="/pedidos" class="atalho">
+      <strong>Histórico de pedidos</strong>
+      <span>Acompanhe o status e a linha do tempo de cada pedido</span>
     </a>
     <a href="/clientes/<%= usuarioLogado._id %>" class="atalho">
       <strong>Meu cadastro</strong>
       <span>Consulte e atualize seus dados e rendimentos</span>
     </a>
-  </div>
-<% } else { %>
-  <p class="subtitulo">Você está acessando como <strong>agente (<%= rotuloTipoAgente(usuarioLogado.tipo) %>)</strong>.</p>
-  <div class="grade-atalhos">
-    <a href="/avaliacoes" class="atalho">
-      <span class="numero"><%= resumo.pendentes %></span>
-      <strong>Pedidos pendentes</strong>
-      <span>Aguardando avaliação financeira</span>
-    </a>
-    <a href="/pedidos" class="atalho">
-      <strong>Todos os pedidos</strong>
-      <span>Histórico completo de pedidos</span>
-    </a>
-    <a href="/clientes" class="atalho">
-      <strong>Clientes</strong>
-      <span>Consulte os dados e rendimentos dos clientes</span>
-    </a>
-    <a href="/automoveis" class="atalho">
-      <strong>Automóveis</strong>
-      <span>Cadastre e mantenha a frota</span>
-    </a>
-    <a href="/agentes" class="atalho">
-      <strong>Agentes</strong>
-      <span>Empresas e bancos cadastrados</span>
-    </a>
-    <% if (usuarioLogado.ehBanco()) { %>
-      <a href="/contratos" class="atalho">
-        <strong>Contratos de crédito</strong>
-        <span>Contratos concedidos pelo seu banco</span>
-      </a>
-    <% } %>
   </div>
 <% } %>
 

@@ -11,6 +11,14 @@ function diasAPartirDeHoje(dias) {
   return new Date(Date.UTC(agora.getFullYear(), agora.getMonth(), agora.getDate() + dias));
 }
 
+function horasAtras(horas) {
+  return new Date(Date.now() - horas * 60 * 60 * 1000);
+}
+
+function evento(status, descricao, usuario, horas) {
+  return { status: status, descricao: descricao, usuario: usuario._id, data: horasAtras(horas) };
+}
+
 async function criarUsuario(Modelo, dados) {
   const usuario = new Modelo(dados);
   await usuario.definirSenha(SENHA_PADRAO);
@@ -104,9 +112,14 @@ async function popular() {
     automovel: hb20._id,
     dataInicio: diasAPartirDeHoje(3),
     dataFim: diasAPartirDeHoje(10),
+    dataCriacao: horasAtras(48),
     status: 'APROVADO',
     agente: locadora._id,
-    avaliacao: { agente: locadora._id, data: new Date(), parecer: 'APROVADO', observacao: 'Renda compatível com o valor do aluguel.' }
+    avaliacao: { agente: locadora._id, data: horasAtras(20), parecer: 'APROVADO', observacao: 'Renda compatível com o valor do aluguel.' },
+    historico: [
+      evento('EM_ANALISE', 'Pedido criado pelo cliente', bruno, 48),
+      evento('APROVADO', 'Avaliação financeira: Renda compatível com o valor do aluguel.', locadora, 20)
+    ]
   });
 
   await Pedido.create({
@@ -114,9 +127,14 @@ async function popular() {
     automovel: corolla._id,
     dataInicio: diasAPartirDeHoje(7),
     dataFim: diasAPartirDeHoje(37),
+    dataCriacao: horasAtras(72),
     status: 'REPROVADO',
     agente: banco._id,
-    avaliacao: { agente: banco._id, data: new Date(), parecer: 'REPROVADO', observacao: 'Renda insuficiente para um aluguel de 30 dias deste modelo.' }
+    avaliacao: { agente: banco._id, data: horasAtras(30), parecer: 'REPROVADO', observacao: 'Renda insuficiente para um aluguel de 30 dias deste modelo.' },
+    historico: [
+      evento('EM_ANALISE', 'Pedido criado pelo cliente', carla, 72),
+      evento('REPROVADO', 'Avaliação financeira: Renda insuficiente para um aluguel de 30 dias deste modelo.', banco, 30)
+    ]
   });
 
   await Pedido.create({
@@ -124,7 +142,12 @@ async function popular() {
     automovel: hb20._id,
     dataInicio: diasAPartirDeHoje(20),
     dataFim: diasAPartirDeHoje(25),
-    status: 'CANCELADO'
+    dataCriacao: horasAtras(60),
+    status: 'CANCELADO',
+    historico: [
+      evento('EM_ANALISE', 'Pedido criado pelo cliente', ana, 60),
+      evento('CANCELADO', 'Pedido cancelado pelo cliente', ana, 50)
+    ]
   });
 
   const pedidoEmExecucao = await Pedido.create({
@@ -132,9 +155,16 @@ async function popular() {
     automovel: corolla._id,
     dataInicio: diasAPartirDeHoje(40),
     dataFim: diasAPartirDeHoje(70),
+    dataCriacao: horasAtras(120),
     status: 'CONTRATO_EM_EXECUCAO',
     agente: banco._id,
-    avaliacao: { agente: banco._id, data: new Date(), parecer: 'APROVADO', observacao: 'Aprovado com financiamento pelo banco.' }
+    avaliacao: { agente: banco._id, data: horasAtras(90), parecer: 'APROVADO', observacao: 'Aprovado com financiamento pelo banco.' },
+    historico: [
+      evento('EM_ANALISE', 'Pedido criado pelo cliente', bruno, 120),
+      evento('APROVADO', 'Avaliação financeira: Aprovado com financiamento pelo banco.', banco, 90),
+      evento('APROVADO', 'Contrato de crédito concedido: 10 meses', banco, 80),
+      evento('CONTRATO_EM_EXECUCAO', 'Execução do contrato confirmada pelo cliente', bruno, 70)
+    ]
   });
 
   await ContratoCredito.create({
